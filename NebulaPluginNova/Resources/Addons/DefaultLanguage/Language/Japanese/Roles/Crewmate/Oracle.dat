@@ -14,6 +14,7 @@
 "role.oracle.ability.oracle" : "<title>占う</title>プレイヤーの現在の役職を占います。<br>%DIE%"
 "role.oracle.ability.oracle.die" : "ただし、%ROLES%を占うと<var>死亡してしまいます</var>。"
 "role.oracle.ability.oracle.die.split" : "、"
+"role.oracle.tips" : "・占ってはいけない役職のプレイヤーを占うと、オラクルは死亡します。このときの死因は<b>%STATE_PUNISHED%</b>になります。"
 
 # Options
 

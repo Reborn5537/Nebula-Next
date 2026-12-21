@@ -8,6 +8,7 @@
 # Document
 
 "role.damned.doc" : "An unconscious modifier.<br>Prevent a kill once and activate a curse."
+"role.damned.tips" : "・The cause of death of players killed by the curse after trying to kill the Damned is <b>%STATE_CURSED%</b>."
 
 # Options
 

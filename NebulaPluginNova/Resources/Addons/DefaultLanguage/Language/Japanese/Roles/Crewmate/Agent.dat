@@ -10,6 +10,7 @@
 "role.agent.ability.title" : "固有能力 "頼もしい代行者""
 "role.agent.ability.main" : "より多くのタスクをこなして、クルーメイトをタスク勝利に導きます。"
 "role.agent.ability.agent" : "<title>代行</title>保持しているすべてのタスクをクリアすると発動できます。<br>他人のタスクノルマを肩代わりできる<b>追加タスク</b>を獲得します。"
+"role.agent.tips" : "・自身より先に他のプレイヤーがタスクを終えると、エージェントは死亡します。このときの死因は<b>%STATE_LAYOFF%</b>になります。"
 
 # Options
 

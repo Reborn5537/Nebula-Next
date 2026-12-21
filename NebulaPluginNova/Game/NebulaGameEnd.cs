@@ -60,6 +60,8 @@ public class NebulaGameEnd
         PhaseExtraWin = Enumerable.Range(0, (int)ExtraWinCheckPhase.PhaseMax)
             .Select(i => preprocessor.RegisterCommunicableText("end.phase.extraWin" + i)).ToArray();
 
+        NebulaAPI.KnowledgeBase.RegisterSpecialGameEnd(ScarletWin, Roles.Neutral.Scarlet.PriorityOnOverwritingAvenger);
+
         //Tipsの追加
         string ImpostorTeam(string text) => text.Replace("%IMPOSTOR%", Language.Translate("document.tip.winCond.teams.impostor").Color(Roles.Impostor.Impostor.MyTeam.Color));
         string JackalTeam(string text) => text.Replace("%JACKAL%", Language.Translate("document.tip.winCond.teams.jackal").Color(Roles.Neutral.Jackal.MyTeam.Color));

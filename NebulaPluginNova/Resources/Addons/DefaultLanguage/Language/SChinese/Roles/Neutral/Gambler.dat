@@ -46,6 +46,7 @@
 # Status
 
 "state.lost" : "破产"
+"state.lost.detail" : "%ROLE:GAMBLER%失去所有筹码。"
 
 # Stats
 

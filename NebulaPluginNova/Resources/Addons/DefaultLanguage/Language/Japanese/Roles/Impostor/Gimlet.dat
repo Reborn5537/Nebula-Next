@@ -11,7 +11,7 @@
 "role.gimlet.ability.title" : "固有能力 "ドリル猛突進""
 "role.gimlet.ability.main" : ""
 "role.gimlet.ability.drill" : "<title>ドリル</title>ドリルに変身して突進します。マウスカーソルの向きに突進します。<br>壁に激突すると突進を終了し、元の姿に戻ります。"
-"role.gimlet.tips" : "・浅い角度で壁に触れると、壁にこすりながら突進しつづけます。"
+"role.gimlet.tips" : "・浅い角度で壁に触れると、壁にこすりながら突進しつづけます。<br>・ドリルに当たって死亡したプレイヤーの死因は<b>%STATE_DRILL%</b>になります。"
 
 # Options
 

@@ -11,7 +11,7 @@
 "role.sniper.ability.main" : "スナイパーライフルで遠くのプレイヤーを狙撃できます。<br>壁を隔てた先にいるプレイヤーもキルできます。"
 "role.sniper.ability.equip" : "<title>装備/格納</title>スナイパーライフルを構える、あるいは格納します。<br>構えているスナイパーライフルは他人からも視認されます。"
 "role.sniper.ability.kill" : "<title>狙撃</title>スナイパーライフルを構えている間のみ狙撃ボタンが光ります。マウスカーソルの方向に照準を合わせます。<br>キルのキーボードショートカットを使うか、画面中央付近で左クリックして狙撃するのがおすすめです。"
-"role.sniper.tips" : "・生存者の当たり判定はキャラクターの中心付近にあります。<br>・発砲時、周囲<var>%SOUND%m</var>以内のプレイヤーは発砲通知を受け取ります。%AIMASSIST%"
+"role.sniper.tips" : "・生存者の当たり判定はキャラクターの中心付近にあります。<br>・発砲時、周囲<var>%SOUND%m</var>以内のプレイヤーは発砲通知を受け取ります。%AIMASSIST%<br>・狙撃でキルされたプレイヤーの死因は<b>%STATE_SNIPED%</b>になります。"
 "role.sniper.tips.aimAssist" : "<br>・スナイパーライフルを構えて<var>%DELAY%</var>秒後に、生存者や死体を指す<var>ガイドライン</var>が表示されます。<br>　線に沿って発砲すればキルが格段に決まりやすくなります。"
 
 # Options

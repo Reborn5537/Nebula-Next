@@ -50,7 +50,7 @@ internal static class LinkedTextHelper
         return GUI.API.VerticalHolder(GUIAlignment.Left, widgets);
     }
 
-    static public void SetUp(TextMeshPro text)
+    static public void SetUp(TextMeshPro text, Func<DefinedAssignable, Virial.Media.GUIWidget?>? roleOverlay = null)
     {
         text.ForceMeshUpdate();
         if (text.textInfo.linkCount == 0) return;
@@ -99,7 +99,7 @@ internal static class LinkedTextHelper
 
             Virial.Media.GUIWidget? overlay = null;
             if (id != null && id.StartsWith(RoleLinkPrefix) && FindAssignable(id.Substring(RoleLinkPrefix.Length)) is { } assignable)
-                overlay = HelpScreen.GetAssignableOverlay(assignable);
+                overlay = roleOverlay?.Invoke(assignable) ?? HelpScreen.GetAssignableOverlay(assignable);
             else if (id != null && id.StartsWith(EndLinkPrefix) && FindGameEnd(id.Substring(EndLinkPrefix.Length)) is { } end)
                 overlay = GetEndOverlay(end);
 

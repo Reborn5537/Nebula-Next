@@ -2,6 +2,7 @@
 using Virial;
 using Virial.Assignable;
 using Virial.Configuration;
+using Virial.Events.Game;
 using Virial.Events.Game.Meeting;
 using Virial.Events.Player;
 using Virial.Game;
@@ -19,7 +20,7 @@ public class Phosphorus : DefinedSingleAbilityRoleTemplate<Phosphorus.Ability>, 
         GameActionTypes.LanternPlacementAction = new("phosphorus.placement", this, isPlacementAction: true);
     }
 
-    public override Ability CreateAbility(GamePlayer player, int[] arguments) => new Ability(player, arguments.GetAsBool(0), arguments.Skip(0).ToArray());
+    public override Ability CreateAbility(GamePlayer player, int[] arguments) => new Ability(player, arguments.GetAsBool(0), RoleAbilityIdManager.GetInheritedId(arguments, 1));
     AbilityAssignmentStatus DefinedRole.AssignmentStatus => AbilityAssignmentStatus.CanLoadToMadmate;
 
     static private readonly IntegerConfiguration NumOfLampsOption = NebulaAPI.Configurations.Configuration("options.role.phosphorus.numOfLamps", (1, 10), 2);
@@ -35,16 +36,48 @@ public class Phosphorus : DefinedSingleAbilityRoleTemplate<Phosphorus.Ability>, 
     private static readonly IDividedSpriteLoader lanternSprite = XOnlyDividedSpriteLoader.FromResource("Nebula.Resources.Lantern.png", 100f, 4);
 
     [NebulaPreprocess(PreprocessPhase.PostRoles)]
-    public class Lantern : NebulaSyncStandardObject
+    public class Lantern : NebulaSyncStandardObject, IGameOperator
     {
-        public const string MyGlobalTag = "LanternGlobal";
-        public const string MyLocalTag = "LanternLocal";
-        public Lantern(Vector2 pos,bool isLocal) : base(pos,ZOption.Just,true,lanternSprite.GetSprite(0),isLocal){}
+        public const string MyTag = "LanternGlobal";
+
+        /// <summary>持ち主の能力のID。</summary>
+        public int OwnerAbilityId { get; private init; }
+        public bool Published { get; private set; }
+        private float lastAlpha = -1f;
+
+        private Lantern(Vector2 pos, int ownerAbilityId, bool published) : base(pos, ZOption.Just, true, lanternSprite.GetSprite(0), VColor.Clear)
+        {
+            OwnerAbilityId = ownerAbilityId;
+            Published = published;
+        }
+
+        private void UpdateVisibility()
+        {
+            float alpha = Published ? 1f : RoleAbilityIdManager.IsLocalOwned(OwnerAbilityId) ? 0.5f : 0f;
+            if (alpha == lastAlpha) return;
+            lastAlpha = alpha;
+            Color = new(1f, 1f, 1f, alpha);
+        }
+
+        public override void OnInstantiated()
+        {
+            base.OnInstantiated();
+            UpdateVisibility();
+        }
+
+        void Update(GameUpdateEvent ev) => UpdateVisibility();
+
+        public void Publish()
+        {
+            Published = true;
+            UpdateVisibility();
+        }
+
+        static public IEnumerable<Lantern> GetLanterns(int abilityId) => NebulaSyncObject.GetObjects<Lantern>(MyTag).Where(l => l.OwnerAbilityId == abilityId);
 
         static Lantern()
         {
-            NebulaSyncObject.RegisterInstantiater(MyGlobalTag, (args) => new Lantern(new(args[0], args[1]), false));
-            NebulaSyncObject.RegisterInstantiater(MyLocalTag, (args) => new Lantern(new(args[0], args[1]), true));
+            NebulaSyncObject.RegisterInstantiater(MyTag, (args) => new Lantern(new(args[0], args[1]), (int)args[2], args[3] > 0f));
         }
     }
 
@@ -58,15 +91,15 @@ public class Phosphorus : DefinedSingleAbilityRoleTemplate<Phosphorus.Ability>, 
 
     static private readonly Image placeButtonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.LanternPlaceButton.png", 115f);
     static private readonly Image lanternButtonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.LanternButton.png", 115f);
-    public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility
+    public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility, IGameOperator
     {
+        public int AbilityId { get; private set; }
+        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt(), AbilityId];
 
-        private int[]? globalLanterns = null;
-        List<NebulaSyncStandardObject> localLanterns = null!;
-
-        /// <summary>記録の上でのランタンの識別子。置いた時のものを最後まで使う。</summary>
-        /// <remarks>全体へ公開する時に別の識別子が振り直されるが、記録はこちらで通す。</remarks>
-        private readonly List<int> lanternIds = [];
+        private IEnumerable<Lantern> MyLanterns => Lantern.GetLanterns(AbilityId);
+        private int[] PublishedLanternIds => MyLanterns.Where(l => l.Published).Select(l => l.ObjectId).ToArray();
+        private bool HasPublishedLanterns => MyLanterns.Any(l => l.Published);
+        private int LeftLanterns => NumOfLampsOption - MyLanterns.Count();
 
         /// <summary>
         /// 置いたことが伝わると、全クライアントで同じ識別子の記録が立つ。
@@ -82,55 +115,47 @@ public class Phosphorus : DefinedSingleAbilityRoleTemplate<Phosphorus.Ability>, 
                 Nebula.Game.Statistics.MapObjectKinds.Lantern, ev.Position, hidden: true, id: ev.Argument.Value);
         }
 
-        public Ability(GamePlayer player, bool isUsurped, int[] arguments) : base(player, isUsurped)
+        public Ability(GamePlayer player, bool isUsurped, int? abilityId) : base(player, isUsurped)
         {
-            if (arguments.Length > 0) globalLanterns = arguments;
+            AbilityId = RoleAbilityIdManager.IssueOrInherit(this, abilityId, id => AbilityId = id);
 
             if (AmOwner)
             {
                 StaticAchievementToken? acTokenChallenge = null;
 
-                localLanterns = new();
-
                 var lanternButton = NebulaAPI.Modules.EffectButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.Ability,
-                    LampCoolDownOption, LampDurationOption, "lantern", lanternButtonSprite, null, _ => globalLanterns != null)
+                    LampCoolDownOption, LampDurationOption, "lantern", lanternButtonSprite, null, _ => HasPublishedLanterns)
                     .SetAsUsurpableButton(this);
                 lanternButton.OnEffectStart = (button) =>
                 {
-                    CombinedRemoteProcess.CombinedRPC.Invoke(false, globalLanterns!.Select((id)=>RpcLantern.GetInvoker(id)).ToArray());
-                    RpcUpdateLantern.Invoke((lanternIds.ToArray(), true, true));
+                    var lanternIds = PublishedLanternIds;
+                    CombinedRemoteProcess.CombinedRPC.Invoke(false, lanternIds.Select((id)=>RpcLantern.GetInvoker(id)).ToArray());
+                    RpcUpdateLantern.Invoke((lanternIds, true, true));
 
                     StatsLighting.Progress();
                     if (acTokenChallenge == null)
                     {
-                        var lanterns = globalLanterns!.Select(id => NebulaSyncObject.GetObject<Lantern>(id)!);
                         var deadBodies = Helpers.AllDeadBodies();
-                        if (lanterns.Any(l => deadBodies.Any(d => d.TruePosition.Distance(l.Position) < 0.8f))) acTokenChallenge = new("phosphorus.challenge");
+                        if (MyLanterns.Any(l => l.Published && deadBodies.Any(d => d.TruePosition.Distance(l.Position) < 0.8f))) acTokenChallenge = new("phosphorus.challenge");
                     }
                 };
                 lanternButton.OnEffectEnd = (button) =>
                 {
-                    RpcUpdateLantern.Invoke((lanternIds.ToArray(), true, false));
+                    RpcUpdateLantern.Invoke((PublishedLanternIds, true, false));
                     lanternButton.StartCoolDown();
                 };
 
-                int left = NumOfLampsOption;
-
                 var placeButton = NebulaAPI.Modules.AbilityButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.Ability,
-                    PlaceCoolDownOption, "place", placeButtonSprite, null, _ => globalLanterns == null && left > 0)
+                    PlaceCoolDownOption, "place", placeButtonSprite, null, _ => !HasPublishedLanterns && LeftLanterns > 0)
                     .SetAsUsurpableButton(this);
                 placeButton.OnClick = (button) => {
                     var pos = AmongUsLLImpl.LocalPlayer.GetTruePosition();
-                    
-                    //手元の識別子を添えて知らせる。記録はこの番号で最後まで通す。
-                    var placed = NebulaSyncObject.LocalInstantiate(Lantern.MyLocalTag, new float[] { pos.x, pos.y });
-                    lanternIds.Add(placed.ObjectId);
+
+                    //置いた時点で全体に生成するが、公開までは持ち主にしか見えない。
+                    var placed = NebulaSyncObject.RpcInstantiate(Lantern.MyTag, [pos.x, pos.y, AbilityId, 0f]);
                     NebulaGameManager.Instance?.RpcDoGameAction(MyPlayer, pos, GameActionTypes.LanternPlacementAction, placed.ObjectId);
 
-                    localLanterns.Add((placed.SyncObject as NebulaSyncStandardObject)!);
-
-                    left--;
-                    placeButton.UpdateUsesIcon(left.ToString());
+                    placeButton.UpdateUsesIcon(LeftLanterns.ToString());
 
                     placeButton.StartCoolDown();
 
@@ -138,30 +163,31 @@ public class Phosphorus : DefinedSingleAbilityRoleTemplate<Phosphorus.Ability>, 
                     new StaticAchievementToken("phosphorus.common1");
                     new StaticAchievementToken("phosphorus.common2");
                 };
-                placeButton.ShowUsesIcon(3, left.ToString());
+                placeButton.ShowUsesIcon(3, LeftLanterns.ToString());
             }
         }
 
+        void IGameOperator.OnReleased() => RoleAbilityIdManager.Release(AbilityId, this);
+
+        [Local]
         void OnMeetingStart(MeetingStartEvent ev)
         {
             //ランタンを全て設置していたら全員に公開する
-            if(localLanterns != null && localLanterns.Count == NumOfLampsOption)
-            {
-                globalLanterns = new int[localLanterns.Count];
-                for (int i = 0;i<localLanterns.Count;i++) {
-                    globalLanterns[i] = NebulaSyncObject.RpcInstantiate(Lantern.MyGlobalTag, new float[] { localLanterns[i].Position.x, localLanterns[i].Position.y }).ObjectId;
-                    NebulaSyncObject.LocalDestroy(localLanterns[i].ObjectId);
-                }
-                localLanterns = null!;
+            var lanterns = MyLanterns.ToArray();
+            if (lanterns.Length < NumOfLampsOption || lanterns.All(l => l.Published)) return;
 
-                //全体へ公開したので、ここから先は周りにも見える。
-                RpcUpdateLantern.Invoke((lanternIds.ToArray(), true, false));
-            }
+            RpcPublishLanterns.Invoke(lanterns.Where(l => !l.Published).Select(l => l.ObjectId).ToArray());
+
+            //全体へ公開したので、ここから先は周りにも見える。
+            RpcUpdateLantern.Invoke((lanterns.Select(l => l.ObjectId).ToArray(), true, false));
         }
-
-      
-
     }
+
+    static readonly RemoteProcess<int[]> RpcPublishLanterns = new("PublishLanterns",
+        (message, _) =>
+        {
+            foreach (var id in message) NebulaSyncObject.GetObject<Lantern>(id)?.Publish();
+        });
 
     /// <summary>
     /// ランタンのありさまを知らせる。置いた本人だけが送る。

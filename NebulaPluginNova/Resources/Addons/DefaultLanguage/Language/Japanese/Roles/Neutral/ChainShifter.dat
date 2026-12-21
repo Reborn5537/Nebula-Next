@@ -7,6 +7,18 @@
 # Document
 
 "role.chainShifter.doc" : "勝利条件を持たない第三陣営です。誰かと役職を交換しましょう。"
+"role.chainShifter.tips.shiftCondition" : "・会議開始時にチェインシフターが生存かつ会議・追放終了時に交換相手が生存している場合に、役職が交換されます。"
+"role.chainShifter.tips.shiftCondition.caption.success" : "会議・追放終了時まで双方が生存していれば、役職が交換されます。"
+"role.chainShifter.tips.shiftCondition.caption.shifterDead" : "会議開始時にチェインシフターが死亡していると、役職は交換されません。"
+"role.chainShifter.tips.shiftCondition.caption.targetDead" : "会議・追放終了時に相手が死亡していると、役職は交換されません。"
+"role.chainShifter.tips.shiftCondition.caption.shifterDiesAfterMeetingStart" : "会議開始時にチェインシフターが生存していれば、<br>その後死亡しても役職が交換されます。"
+"role.chainShifter.tips.shiftCondition.otherRole" : "相手の役職"
+"role.chainShifter.tips.shiftCondition.meetingStart" : "会議開始"
+"role.chainShifter.tips.shiftCondition.meetingEnd" : "会議・追放終了"
+"role.chainShifter.tips.shiftCondition.swap" : "交換"
+"role.chainShifter.tips.shiftCondition.noSwap" : "交換されない"
+"role.chainShifter.tips.shiftCondition.alive" : "生存"
+"role.chainShifter.tips.shiftCondition.dead" : "死亡"
 
 # Options
 

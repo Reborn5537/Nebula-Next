@@ -19,7 +19,8 @@
 # Game
  
 "state.selfSacrifice" : "替死"
- 
+"state.selfSacrifice.detail" : "%ROLE:TWIN%的其中一方即将被击杀，另一方代为牺牲。"
+
 # UI
  
  

@@ -1284,6 +1284,7 @@ public class Whammy : DefinedSingleAbilityRoleTemplate<Whammy.Ability>, DefinedR
     {
         yield return new("%SOUND%", PlaySEOnPlacingBalloonOption ? Language.Translate("role.whammy.ability.place.sound") : "");
         yield return new("%MINIGAME%", NumOfMaxMinigameToBreakBalloonOption.GetValue().ToString());
+        yield return IAssignableDocument.GetDeathCause("%STATE_BALLOON%", PlayerState.Balloon);
     }
 
     static private readonly Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.BalloonButton.png", 115f);

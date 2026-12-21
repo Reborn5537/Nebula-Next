@@ -39,6 +39,7 @@
 # Status
 
 "state.laser" : "情殇"
+"state.laser.detail" : "触碰了%ROLE:CUPID%为恋人牵起的红线。"
 
 # Stats
 

@@ -7,6 +7,7 @@
 # Document
 
 "role.grudge.doc" : "生存者のそばに佇み続けると追加勝利します。"
+"role.grudge.extraWin.tips" : "生存者のそばに一定時間佇み続けると追加勝利します。"
 
 # Options
 

@@ -48,6 +48,7 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     static private IVentConfiguration VentConfiguration = NebulaAPI.Configurations.NeutralVentConfiguration("role.scarlet.vent", true);
 
     static public Scarlet MyRole = new Scarlet();
+    static internal int PriorityOnOverwritingAvenger => NebulaGameEnd.AvengerWin.Priority + 1;
     static private GameStatsEntry StatsKept = NebulaAPI.CreateStatsEntry("stats.scarlet.kept", GameStatsCategory.Roles, MyRole);
     static private GameStatsEntry StatsCommand = NebulaAPI.CreateStatsEntry("stats.scarlet.command", GameStatsCategory.Roles, MyRole, annotation: GameStatsAnnotation.From2611);
 
@@ -322,7 +323,7 @@ internal class Scarlet : DefinedRoleTemplate, DefinedRole, IAssignableDocument
             var favorite = GetMyFavorite();
             if (ev.OriginalGameEnd == NebulaGameEnd.AvengerWin && favorite?.Role.Role == Avenger.MyRole && ev.OriginalWinners.Test(favorite))
             {
-                TryOverwrite(ev, NebulaGameEnd.AvengerWin.Priority + 1);
+                TryOverwrite(ev, PriorityOnOverwritingAvenger);
             }
         }
 
@@ -508,7 +509,7 @@ public class ScarletLover : DefinedModifierTemplate, DefinedAllocatableModifier,
 
     private ScarletLover() : base("scarletLover", Scarlet.MyTeam.Color, [], true, ()=>false)
     {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true);
     }
 
     static public ScarletLover MyRole = new ScarletLover();

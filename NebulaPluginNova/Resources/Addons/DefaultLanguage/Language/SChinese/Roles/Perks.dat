@@ -45,7 +45,7 @@
 "perk.decelTrap.detail" : "使用后在原地放置一个减速陷阱。<br>安放后，在会议结束时生效。"
 
 "perk.taskReduction.name" : "算计"
-"perk.taskReduction.detail" : "减少一个任务。<br>如果完成了所有任务，那么则无效。"
+"perk.taskReduction.detail" : "减少一个任务。<br>如果完成了没有普通船员任务，那么则无效。"
 
 "perk.ventRelocate.name" : "搬迁"
 "perk.ventRelocate.detail" : "可以移动一次通风口。<br>使用后抓住通风口并可以在%D%秒期间拖动通风口。<br>持续时间结束或再次使用，将释放通风口在当前位置。"
@@ -55,13 +55,19 @@
 "perk.emergencyButton.detail" : "随时随地发起会议。<br>使用后仍然算作在总发起紧急会议数"
 
 "perk.teamLook.name" : "魔法水晶"
-"perk.teamLook.detail" : "在紧急会议中，你可以知晓一名存活玩家的阵营。"
+"perk.teamLook.detail" : "在紧急会议中，可以选择一名存活的玩家获得目标的阵营。"
 "perk.teamLook.ui.title" : "魔法水晶的结果"
 "perk.teamLook.ui.team" : "%TEAM%阵营"
 
 "perk.ghostLook.name" : "尸检"
-"perk.ghostLook.detail" : "在紧急会议中，可以选择一名玩家获得其死因。"
+"perk.ghostLook.detail" : "在紧急会议中，可以选择一名死亡的玩家获得目标的死因。"
 "perk.ghostLook.ui.title" : "尸检报告详情"
+
+"perk.detectiveDocument.name" : "涂抹文件"
+"perk.detectiveDocument.detail" : "获得时，会得知除自己以外的随机一名存活玩家的职业。"
+"perk.detectiveDocument.ui.title" : "涂抹文件"
+"perk.detectiveDocument.ui.found" : "好像有%ROLE%……"
+"perk.detectiveDocument.ui.nothing" : "似乎没有更多有用的信息了……"
 
 "perk.invisible.name" : "融入"
 "perk.invisible.detail" : "隐身%D%秒。<br>仅限1次。"
@@ -71,6 +77,9 @@
 
 "perk.doubleVote.name" : "独裁"
 "perk.doubleVote.detail" : "除跳过、不投票、投0票以外。<br>投票数翻一倍。"
+
+"perk.handOfMercy.name" : "摸头杀"
+"perk.handOfMercy.detail" : "抚摸目标玩家的头。<br>若为船员阵营，则每抚摸3名不同的玩家，任务进度就会推进。<br>此特技有%CD%秒冷却。"
 
 "perk.monowayX.name" : "风向标-赤"
 "perk.monowayX.detail" : "激活后，在%D%秒内只能上下移动。<br>该技能有%CD%秒冷却。<br>冷却时间仅在行动阶段进行，会议期间会停止计时。"
@@ -107,3 +116,4 @@
 # Status
 
 "state.meteor" : "陨石砸落"
+"state.meteor.detail" : "被召唤的陨石砸中。"

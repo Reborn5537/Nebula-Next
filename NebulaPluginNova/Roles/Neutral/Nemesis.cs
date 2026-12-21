@@ -37,12 +37,14 @@ public class Nemesis : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     //既定では、モディファイアのゲッサーにはならない
     bool AssignableFilterHolder.CanLoadDefault(DefinedAssignable assignable) => CanLoadDefaultTemplate(assignable) && assignable != GuesserModifier.MyRole;
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => false;
     bool IAssignableDocument.HasWinCondition => true;
     IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
     {
         yield return new("%NUM%", NumOfGuessToWinOption.GetValue().ToString());
+        yield return IAssignableDocument.GetDeathCause("%STATE_GUESSED%", PlayerState.Guessed);
+        yield return IAssignableDocument.GetDeathCause("%STATE_MISGUESSED%", PlayerState.Misguessed);
     }
 
     private const float MissedShakeMagnitude = 0.03f;

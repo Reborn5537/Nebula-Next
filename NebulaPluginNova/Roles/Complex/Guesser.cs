@@ -332,6 +332,12 @@ public class Guesser : DefinedSingleAbilityRoleTemplate<Guesser.Ability>, HasCit
     bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => false;
 
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_GUESSED%", PlayerState.Guessed);
+        yield return IAssignableDocument.GetDeathCause("%STATE_MISGUESSED%", PlayerState.Misguessed);
+    }
+
     bool AssignableFilterHolder.CanLoadDefault(DefinedAssignable assignable) => CanLoadDefaultTemplate(assignable) && assignable != GuesserModifier.MyRole;
     
     public Guesser(bool isEvil) : base(

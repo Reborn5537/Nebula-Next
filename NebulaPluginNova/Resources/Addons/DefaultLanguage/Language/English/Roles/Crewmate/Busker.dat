@@ -11,6 +11,7 @@
 "role.busker.ability.main" : "Pseudocide and move on the map as a ghost.<br>However, if you do not revive after a while or a meeting starts, you will die for real."
 "role.busker.ability.pseudocide" : "<title>Pseudocide</title>Become a ghost and move."
 "role.busker.ability.revive" : "<title>Revive</title>Revive on the spot. Can only revive within the map.<br>If you do not revive during the duration of pseudociding, you will not be able to revive afterward."
+"role.busker.tips" : "・While in pseudocide, or if the Busker fails to revive from it, the cause of death is <b>%STATE_PSEUDOCIDE%</b>."
 
 # Options
 

@@ -34,7 +34,7 @@ public class AssignableDocument : IDocumentWithId
                 RoleDocumentHelper.GetDocumentLocalizedText($"{documentId}.ability.main", replacements),
                 ..abilityContents.Select((c, index) => RoleDocumentHelper.GetImageLocalizedContent(c.Image, c.Content, replacements).MarkCenterIf(GetAbilityPieceTag(index))),
                 ]) : null,
-            (assignableDocumentCache?.HasTips ?? false) ? RoleDocumentHelper.GetTipsChapter(documentId, replacements) : null,
+            (assignableDocumentCache?.HasTips ?? false) ? RoleDocumentHelper.GetTipsChapter(documentId, replacements, assignableDocumentCache.GetTips()?.ToArray()) : null,
             RoleDocumentHelper.GetConfigurationCaption()
             );
     }
@@ -47,7 +47,11 @@ public class AssignableDocument : IDocumentWithId
         if(staticAssignable != null) yield return new(RoleDocumentHelper.HeaderPieceTag, [staticAssignable.GeneralBlurb, staticAssignable.DisplayName], ()=> RoleDocumentHelper.GetAssignableNameWidget(staticAssignable, replacements)!, this);
 
         if (assignableDocumentCache?.HasWinCondition ?? false) yield return new(RoleDocumentHelper.WinCondPieceTag, [RoleDocumentHelper.GetWinCondText(documentId, replacements)], () => RoleDocumentHelper.GetWinCondChapter(documentId, replacements), this);
-        if (assignableDocumentCache?.HasTips ?? false) yield return new(RoleDocumentHelper.TipsPieceTag, [RoleDocumentHelper.GetTipsText(documentId, replacements)], () => RoleDocumentHelper.GetTipsChapter(documentId, replacements), this);
+        if (assignableDocumentCache?.HasTips ?? false)
+        {
+            var tips = assignableDocumentCache.GetTips()?.ToArray();
+            yield return new(RoleDocumentHelper.TipsPieceTag, [RoleDocumentHelper.GetTipsText(documentId, replacements, tips)], () => RoleDocumentHelper.GetTipsChapter(documentId, replacements, assignableDocumentCache.GetTips()?.ToArray()), this);
+        }
         if (assignableDocumentCache?.HasAbility ?? false)
         {
             int index = 0;

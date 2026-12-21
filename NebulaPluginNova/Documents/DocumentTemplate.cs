@@ -157,6 +157,21 @@ static public class RoleDocumentHelper
 
     static public GUIWidget GetTipsChapter(string assignableName, IEnumerable<AssignableDocumentReplacement> replacements) => GetChapter("document.tips", [GetDocumentLocalizedText(assignableName + ".tips", replacements)]).MarkCenterIf(TipsPieceTag);
     static public string GetTipsText(string assignableName, IEnumerable<AssignableDocumentReplacement> replacements) => GetDocumentLocalizedTextForSearch(assignableName + ".tips", replacements);
+    static public GUIWidget GetTipsChapter(string assignableName, IEnumerable<AssignableDocumentReplacement> replacements, AssignableDocumentTip[]? tips)
+    {
+        if (tips == null) return GetTipsChapter(assignableName, replacements);
+        return GetChapter("document.tips", tips.Select(tip => (GUIWidget?)NebulaAPI.GUI.VerticalHolder(GUIAlignment.Left,
+            GetDocumentLocalizedText(tip.TranslationKey, replacements),
+            tip.Presentation != null ? NebulaAPI.GUI.VerticalMargin(0.08f) : null,
+            tip.Presentation != null ? new GUIPresentationView(GUIAlignment.Left, new(TipsPresentationSize.x, tip.Height ?? TipsPresentationSize.y), tip.Presentation) : null
+            )).ToArray()).MarkCenterIf(TipsPieceTag);
+    }
+    static public string GetTipsText(string assignableName, IEnumerable<AssignableDocumentReplacement> replacements, AssignableDocumentTip[]? tips)
+    {
+        if (tips == null) return GetTipsText(assignableName, replacements);
+        return string.Join(" ", tips.Select(tip => GetDocumentLocalizedTextForSearch(tip.TranslationKey, replacements)));
+    }
+    static private readonly Virial.Compat.Vector2 TipsPresentationSize = new(6.1f, 3.08f);
     static public GUIWidget GetWinCondChapter(string assignableName, IEnumerable<AssignableDocumentReplacement> replacements) => GetChapter("document.winCond", [GetDocumentLocalizedText(assignableName + ".winCond", replacements)]).MarkCenterIf(WinCondPieceTag);
     static public string GetWinCondText(string assignableName, IEnumerable<AssignableDocumentReplacement> replacements) => GetDocumentLocalizedTextForSearch(assignableName + ".winCond", replacements);
     static public GUIWidget GetDocumentText(string? rawText) => rawText == null ? NebulaAPI.GUI.EmptyWidget : NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.DocumentStandard), ReplaceVariableText(rawText));

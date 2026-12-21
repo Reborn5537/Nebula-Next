@@ -15,6 +15,7 @@
 "role.bubblegun.ability.sec.just" : "The same as"
 "role.bubblegun.ability.equip" : "<title>Equip</title>Ready the bubble gun.<br>The readied bubble gun is visible to other players."
 "role.bubblegun.ability.kill" : "<title>Bubble</title>Shoot bubbles. Adjust the direction to shoot with the mouse cursor.<br>Shooting bubbles puts away the bubble gun."
+"role.bubblegun.tips" : "・The cause of death of players killed after being caught in a bubble is <b>%STATE_BUBBLED%</b>."
 
 # Options
 

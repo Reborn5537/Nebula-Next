@@ -9,6 +9,7 @@ public class JailerAbility : IGameOperator, ILifespan
 {
     bool canIdentifyImpostors, canIdentifyDeadBodies;
     bool canMoveWithMapWatching, canUseAdminOnMeeting;
+    bool isShowingJailerMap = false, isShowingTasks = false;
 
     public List<Func<bool>> parents = [];
     public bool IsDeadObject => parents.Count > 0 && parents.All(p => !p.Invoke());
@@ -45,6 +46,36 @@ public class JailerAbility : IGameOperator, ILifespan
 
         var map = MapBehaviour.Instance;
         if (map.AsBoolFast()) GameObject.Destroy(map.gameObject);
+
+        var switchButton = NebulaAPI.Modules.AbilityButton(this, alwaysShow: true)
+            .BindKey(Virial.Compat.VirtualKeyInput.Ability, "jailer.switchMap")
+            .SetLabel("switchMap");
+        switchButton.Visibility = _ => isShowingJailerMap && AmongUsUtil.MapIsOpen;
+        switchButton.OnClick = _ =>
+        {
+            isShowingTasks = !isShowingTasks;
+            UpdateOverlay();
+        };
+    }
+
+    private void UpdateOverlay()
+    {
+        var map = MapBehaviour.Instance;
+        map.countOverlay.gameObject.SetActive(!isShowingTasks);
+        if (isShowingTasks)
+        {
+            map.taskOverlay.Show();
+        }
+        else
+        {
+            map.taskOverlay.Hide();
+            if (!map.countOverlayAllowsMovement && !MeetingHud.Instance.AsBoolFast()) AmongUsLLImpl.LocalPlayer.NetTransform.Halt();
+        }
+    }
+
+    void OnCloseMap(MapCloseEvent ev)
+    {
+        isShowingJailerMap = false;
     }
 
     void OnOpenNormalMap(MapOpenNormalEvent ev)
@@ -62,6 +93,8 @@ public class JailerAbility : IGameOperator, ILifespan
                 ConsoleTimer.MarkAsNonConsoleMinigame();
 
                 map.taskOverlay.Hide();
+                isShowingJailerMap = true;
+                isShowingTasks = false;
             }
         }
         else
@@ -84,6 +117,8 @@ public class JailerAbility : IGameOperator, ILifespan
 
         map.countOverlayAllowsMovement = canMoveWithMapWatching;
         if (!map.countOverlayAllowsMovement) AmongUsLLImpl.LocalPlayer.NetTransform.Halt();
+        isShowingJailerMap = true;
+        isShowingTasks = false;
     }
 
     void IGameOperator.OnReleased()

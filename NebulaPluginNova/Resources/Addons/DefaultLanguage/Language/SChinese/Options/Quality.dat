@@ -7,3 +7,5 @@
 
 # Options
 
+"options.quality.rpcPlayerSync" : "玩家位置同步优化"
+"options.quality.rpcPlayerSync.detail" : "<b>仅限自定义服务器</b><br>替换游戏默认玩家位置的同步方式。"

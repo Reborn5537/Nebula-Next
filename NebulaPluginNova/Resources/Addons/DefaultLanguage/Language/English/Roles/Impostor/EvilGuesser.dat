@@ -8,7 +8,7 @@
 # Document
 
 "role.evilGuesser.doc" : "An impostor who can kill players by guessing their abilities during meetings.<br>If you guess incorrectly, you will die instead."
-"role.evilGuesser.tips" : "・If there are multiple abilities that can be used during a meeting, right-click the ability icon to switch between abilities."
+"role.evilGuesser.tips" : "・If there are multiple abilities that can be used during a meeting, right-click the ability icon to switch between abilities.<br>・The cause of death of guessed players is <b>%STATE_GUESSED%</b>, and that of a failed guess is <b>%STATE_MISGUESSED%</b>."
 
 # Options
 

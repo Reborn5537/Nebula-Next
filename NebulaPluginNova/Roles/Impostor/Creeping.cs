@@ -48,7 +48,7 @@ internal class Creeping : DefinedSingleAbilityRoleTemplate<Creeping.Ability>, Ha
         yield return new(DepoisonBox.ConsoleImage, "role.creeping.ability.depoison");
     }
 
-    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements() => IAssignableDocument.GetComparisonWithKillCooldown("%POISON%", "%SEC%", "role.creeping.ability.sec", PoisonCooldownOption.Cooldown);
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements() => [.. IAssignableDocument.GetComparisonWithKillCooldown("%POISON%", "%SEC%", "role.creeping.ability.sec", PoisonCooldownOption.Cooldown), IAssignableDocument.GetDeathCause("%STATE_POISONED%", PlayerState.Poisoned)];
     
 
     static private Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.PoisonButton.png", 115f);

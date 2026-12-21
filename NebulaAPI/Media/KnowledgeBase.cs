@@ -24,7 +24,16 @@ public record DeathCauseEntry(CommunicableTextTag Tag, TextComponent? Detail);
 /// </summary>
 /// <param name="Assignable">追加勝利の判定を行う役職やモディファイア。</param>
 /// <param name="Phase">追加勝利の判定段階。</param>
-public record ExtraWinPhaseEntry(DefinedAssignable Assignable, ExtraWinCheckPhase Phase);
+/// <param name="Detail">どのようなときに追加勝利するかの説明。</param>
+/// <param name="DetailDependsOnSettings">設定によって追加勝利の条件が変わるかどうか。</param>
+public record ExtraWinPhaseEntry(DefinedAssignable Assignable, ExtraWinCheckPhase Phase, TextComponent? Detail, bool DetailDependsOnSettings);
+
+/// <summary>
+/// 本来とは異なる勝利優先度で発生しうる特殊な勝利。
+/// </summary>
+/// <param name="GameEnd">発生する勝利。</param>
+/// <param name="Priority">この場合に用いられる勝利優先度。</param>
+public record SpecialGameEndEntry(GameEnd GameEnd, int Priority);
 
 /// <summary>
 /// マップ上に出現するオブジェクトです。
@@ -70,12 +79,26 @@ public interface KnowledgeBase
     /// </summary>
     /// <param name="assignable">追加勝利の判定を行う役職やモディファイア。</param>
     /// <param name="phase">追加勝利の判定段階。</param>
-    void RegisterExtraWinPhase(DefinedAssignable assignable, ExtraWinCheckPhase phase);
+    /// <param name="withDetail">追加勝利の説明を含めるかどうか。trueの場合、"role.(内部名).extraWin.tips"の翻訳を説明として用います。</param>
+    /// <param name="detailDependsOnSettings">設定によって追加勝利の条件が変わるかどうか。</param>
+    void RegisterExtraWinPhase(DefinedAssignable assignable, ExtraWinCheckPhase phase, bool withDetail = false, bool detailDependsOnSettings = false);
 
     /// <summary>
     /// 登録されている追加勝利の判定段階。
     /// </summary>
     IEnumerable<ExtraWinPhaseEntry> ExtraWinPhases { get; }
+
+    /// <summary>
+    /// 本来とは異なる勝利優先度で発生しうる特殊な勝利を登録します。
+    /// </summary>
+    /// <param name="gameEnd">発生する勝利。</param>
+    /// <param name="priority">この場合に用いられる勝利優先度。</param>
+    void RegisterSpecialGameEnd(GameEnd gameEnd, int priority);
+
+    /// <summary>
+    /// 登録されている特殊な勝利。
+    /// </summary>
+    IEnumerable<SpecialGameEndEntry> SpecialGameEnds { get; }
 
     /// <summary>
     /// マップ上に出現するオブジェクトを登録します。

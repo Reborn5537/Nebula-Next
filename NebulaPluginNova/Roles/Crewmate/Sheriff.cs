@@ -35,7 +35,7 @@ public class Sheriff : DefinedSingleAbilityRoleTemplate<Sheriff.Ability>, HasCit
 
     Citation? HasCitation.Citation => Citations.TheOtherRoles;
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
@@ -46,6 +46,7 @@ public class Sheriff : DefinedSingleAbilityRoleTemplate<Sheriff.Ability>, HasCit
     IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
     {
         yield return new("%VENT%", CanKillHidingPlayerOption ? Language.Translate("role.sheriff.ability.kill.vent") : "");
+        yield return IAssignableDocument.GetDeathCause("%STATE_MISFIRED%", PlayerState.Misfired);
     }
 
     public override Ability CreateAbility(GamePlayer player, int[] arguments) => new Ability(player, arguments.GetAsBool(0), arguments.Get(1,NumOfShotsOption));

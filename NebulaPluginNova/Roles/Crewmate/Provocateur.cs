@@ -44,11 +44,16 @@ public class Provocateur : DefinedSingleAbilityRoleTemplate<Provocateur.Ability>
     static private readonly GameStatsEntry StatsExile = NebulaAPI.CreateStatsEntry("stats.provocateur.exile", GameStatsCategory.Roles, MyRole);
 
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
         yield return new(buttonSprite, "role.provocateur.ability.embroil");
+    }
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_EMBROILED%", PlayerState.Embroiled);
     }
 
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.Allowed;

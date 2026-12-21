@@ -27,7 +27,7 @@ internal class Nightmare : DefinedSingleAbilityRoleTemplate<Nightmare.Ability>, 
     static private IntegerConfiguration numOfNightSeedOption = NebulaAPI.Configurations.Configuration("options.role.nightmare.numOfNightSeed", (1, 30), 5, () => !disposableNightSeedOption);
     static private FloatConfiguration inShadowLightSizeOption = NebulaAPI.Configurations.Configuration("options.role.nightmare.inShadowLightSize", (0f, 2f, 0.25f), 0.5f, FloatConfigurationDecorator.Ratio);
 
-    public override Ability CreateAbility(GamePlayer player, int[] arguments) => new Ability(player, arguments.GetAsBool(0));
+    public override Ability CreateAbility(GamePlayer player, int[] arguments) => new Ability(player, arguments.GetAsBool(0), RoleAbilityIdManager.GetInheritedId(arguments, 1));
     AbilityAssignmentStatus DefinedRole.AssignmentStatus => AbilityAssignmentStatus.KillersSide;
     static public Nightmare MyRole = new Nightmare();
     static private GameStatsEntry StatsPlaceNightSeed = NebulaAPI.CreateStatsEntry("stats.nightmare.place", GameStatsCategory.Roles, MyRole);
@@ -50,24 +50,44 @@ internal class Nightmare : DefinedSingleAbilityRoleTemplate<Nightmare.Ability>, 
     public class NightmareSeed : NebulaSyncStandardObject
     {
         public static string MyTag = "Nightmare";
-        public static string MyTempTag = "NightmareTemp";
-        private Nightmare.Ability? nightmareRole;
-        public bool WillDespawn = false;
-        public GamePlayer? OverwritedPlayer = null;
-        public GamePlayer ActualOwner => OverwritedPlayer ?? Owner;
-        public NightmareSeed(Vector2 pos) : base(pos, ZOption.Back, false, skullSprite.GetSprite(0), false) { 
+
+        /// <summary>持ち主の能力のID。</summary>
+        public int OwnerAbilityId { get; private init; }
+        public bool Shared { get; private set; }
+        public bool WillDespawn { get; private set; } = false;
+        private float lastAlpha = -1f;
+
+        private NightmareSeed(Vector2 pos, int ownerAbilityId, bool shared) : base(pos, ZOption.Back, false, skullSprite.GetSprite(0), VColor.Clear) {
+            OwnerAbilityId = ownerAbilityId;
+            Shared = shared;
         }
 
-        /// <summary>記録。置いた時に立てたものを識別子で引き当てる。使い捨ての種では見つからない。</summary>
+        /// <summary>記録。置いた時に立てたものを識別子で引き当てる。</summary>
         private Nebula.Game.Statistics.MapObjectTracker? tracker;
+
+        private void UpdateVisibility()
+        {
+            float alpha = Shared ? 1f : RoleAbilityIdManager.IsLocalOwned(OwnerAbilityId) ? 0.5f : 0f;
+            if (alpha == lastAlpha) return;
+            lastAlpha = alpha;
+            Color = new(1f, 1f, 1f, alpha);
+        }
 
         public override void OnInstantiated() {
             base.OnInstantiated();
-            ActualOwner.TryGetAbility<Nightmare.Ability>(out nightmareRole);
-            if (ActualOwner.AmOwner && !WillDespawn) Color = new(1f, 1f, 1f, 0.5f);
+            UpdateVisibility();
 
             tracker = ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(ObjectId);
         }
+
+        public void Reveal(bool willDespawn)
+        {
+            Shared = true;
+            WillDespawn |= willDespawn;
+            UpdateVisibility();
+        }
+
+        static public IEnumerable<NightmareSeed> GetSeeds(int abilityId) => NebulaSyncObject.GetObjects<NightmareSeed>(MyTag).Where(s => s.OwnerAbilityId == abilityId && !s.WillDespawn);
 
         public override void OnReleased()
         {
@@ -78,6 +98,9 @@ internal class Nightmare : DefinedSingleAbilityRoleTemplate<Nightmare.Ability>, 
         static private MultiImage skullSprite = DividedSpriteLoader.FromResource("Nebula.Resources.NightmareSkull.png", 120f, 5, 1);
         void OnUpdate(GameUpdateEvent ev)
         {
+            UpdateVisibility();
+
+            RoleAbilityIdManager.TryGetAbility<Nightmare.Ability>(OwnerAbilityId, out var nightmareRole);
             if(nightmareRole != null)
             {
                 if (nightmareRole.EffectIsActive && Color.A > 0.8f)
@@ -97,103 +120,75 @@ internal class Nightmare : DefinedSingleAbilityRoleTemplate<Nightmare.Ability>, 
 
         static NightmareSeed()
         {
-            NebulaSyncObject.RegisterInstantiater(MyTag, (args) => new NightmareSeed(new(args[0], args[1])));
-            NebulaSyncObject.RegisterInstantiater(MyTempTag, (args) => new NightmareSeed(new(args[0], args[1])) { OverwritedPlayer = GamePlayer.GetPlayer((byte)args[2]), WillDespawn = true });
-        }
-    }
-
-    private class NightmareSeedInfo
-    {
-        private NebulaSyncObjectReference MySeed;
-        private bool Shared = false;
-        public Vector2 Position { get; private init; }
-
-        /// <summary>記録の上での識別子。全体公開しても変わらない。</summary>
-        public int SeedId => MySeed.ObjectId;
-
-        public NightmareSeedInfo(Vector2 pos)
-        {
-            this.Position = pos;
-            MySeed = NebulaSyncObject.LocalInstantiate(NightmareSeed.MyTag, [pos.x, pos.y]);
-        }
-
-        public void OnNight()
-        {
-            if (disposableNightSeedOption)
-            {
-                var seed = (MySeed.SyncObject as NightmareSeed);
-                if (seed != null)
-                {
-                    seed.WillDespawn = true;
-                    seed.Color = VColor.White;
-                }
-            }
-            else if (!Shared)
-            {
-                Shared = true;
-                if (MySeed.SyncObject != null)
-                {
-                    MySeed.SyncObject.ReflectInstantiationGlobally();
-                    (MySeed.SyncObject as NebulaSyncStandardObject)!.Color = VColor.White;
-
-                    //ここから先は周りにも見える。
-                    Nightmare.RpcRevealSeed.Invoke(SeedId);
-                }
-
-            }
+            NebulaSyncObject.RegisterInstantiater(MyTag, (args) => new NightmareSeed(new(args[0], args[1]), (int)args[2], args[3] > 0f));
         }
     }
 
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.Allowed;
 
     /// <summary>夜のランタンが全体に公開されたことを知らせる。置いた本人だけが送る。</summary>
-    static internal readonly RemoteProcess<int> RpcRevealSeed = new("RevealNightSeed",
-        (message, _) => ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(message)?.SetHidden(false));
+    /// <remarks>使い切り式の場合は公開と同時に、闇夜が明けると消えるようにする。</remarks>
+    static internal readonly RemoteProcess<(int[] seedIds, bool disposable)> RpcRevealSeeds = new("RevealNightSeed",
+        (message, _) =>
+        {
+            foreach (var id in message.seedIds)
+            {
+                NebulaSyncObject.GetObject<NightmareSeed>(id)?.Reveal(message.disposable);
+                if (!message.disposable) ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(id)?.SetHidden(false);
+            }
+        });
 
     static private Image placeButtonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.NightmarePlaceButton.png", 115f);
     static private Image nightmareButtonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.NightmareButton.png", 115f);
-    public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility
+    public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility, IGameOperator
     {
-        private ModAbilityButtonImpl? cleanButton = null;
+        public int AbilityId { get; private set; }
+        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt(), AbilityId];
 
-        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt()];
-        public Ability(GamePlayer player, bool isUsurped) : base(player, isUsurped)
+        private IEnumerable<NightmareSeed> MySeeds => NightmareSeed.GetSeeds(AbilityId);
+
+        public Ability(GamePlayer player, bool isUsurped, int? abilityId) : base(player, isUsurped)
         {
+            AbilityId = RoleAbilityIdManager.IssueOrInherit(this, abilityId, id => AbilityId = id);
+
             if (AmOwner)
             {
-                List<NightmareSeedInfo> placed = [];
-
                 var placeButton = NebulaAPI.Modules.AbilityButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.Ability, "nightmare.place",
-                    placeCooldownOption, "place", placeButtonSprite, visibility: _ => disposableNightSeedOption || placed.Count < numOfNightSeedOption)
+                    placeCooldownOption, "place", placeButtonSprite, visibility: _ => disposableNightSeedOption || MySeeds.Count() < numOfNightSeedOption)
                     .SetAsUsurpableButton(this);
-                if (!disposableNightSeedOption) placeButton.ShowUsesIcon(0, numOfNightSeedOption.GetValue().ToString());
+                if (!disposableNightSeedOption) placeButton.ShowUsesIcon(0, (numOfNightSeedOption - MySeeds.Count()).ToString());
                 placeButton.OnClick = (button) => {
-                    var seed = new NightmareSeedInfo(MyPlayer.Position + new Virial.Compat.Vector2(0f, -0.1f));
-                    placed.Add(seed);
+                    var pos = MyPlayer.Position + new Virial.Compat.Vector2(0f, -0.1f);
 
-                    //置いた瞬間は本人しか知らない。識別子を添えて、全員の記録に同じ番号で残す。
-                    NebulaGameManager.Instance?.RpcDoGameAction(MyPlayer, seed.Position, GameActionTypes.NightmarePlacementAction, seed.SeedId);
+                    //置いた時点で全体に生成するが、公開までは持ち主にしか見えない。識別子を添えて、全員の記録に同じ番号で残す。
+                    var seed = NebulaSyncObject.RpcInstantiate(NightmareSeed.MyTag, [pos.x, pos.y, AbilityId, 0f]);
+                    NebulaGameManager.Instance?.RpcDoGameAction(MyPlayer, pos, GameActionTypes.NightmarePlacementAction, seed.ObjectId);
                     StatsPlaceNightSeed.Progress();
 
-                    placeButton.UpdateUsesIcon((numOfNightSeedOption - placed.Count).ToString());
+                    placeButton.UpdateUsesIcon((numOfNightSeedOption - MySeeds.Count()).ToString());
                     placeButton.StartCoolDown();
                 };
-                
+
                 var acTokenAnother = AchievementTokens.FirstFailedAchievementToken("nightmare.another2", MyPlayer, this);
                 var nightmareButton = NebulaAPI.Modules.EffectButton(this, MyPlayer, Virial.Compat.VirtualKeyInput.SecondaryAbility, "nightmare.nightmare",
                     nightmareCooldownOption, nightmareDurationOption, "nightmare", nightmareButtonSprite,
-                    _ => placed.Count > 0).SetAsUsurpableButton(this);
+                    _ => MySeeds.Any()).SetAsUsurpableButton(this);
                 nightmareButton.OnEffectStart = (button) =>
                 {
-                    RpcNight.Invoke((MyPlayer,placed.Select(p => p.Position).ToArray()));
-                    placed.Do(p => p.OnNight());
+                    var seeds = MySeeds.ToArray();
+                    RpcNight.Invoke((MyPlayer, seeds.Select(s => s.Position.ToUnityVector()).ToArray()));
+
+                    var revealed = disposableNightSeedOption ? seeds : seeds.Where(s => !s.Shared).ToArray();
+                    if (revealed.Length > 0) RpcRevealSeeds.Invoke((revealed.Select(s => s.ObjectId).ToArray(), disposableNightSeedOption));
+
                     StatsNightmare.Progress();
                     acTokenAnother.Value.triggered = true;
-                    if (disposableNightSeedOption) placed.Clear();
                 };
                 nightmareButton.OnEffectEnd = (button) => button.StartCoolDown();
             }
         }
+
+        void IGameOperator.OnReleased() => RoleAbilityIdManager.Release(AbilityId, this);
 
         public ILifespan? EffectLifespan { get; set; } = null;
         public bool EffectIsActive => EffectLifespan?.IsAliveObject ?? false;
@@ -313,11 +308,7 @@ internal class Nightmare : DefinedSingleAbilityRoleTemplate<Nightmare.Ability>, 
         }
     }
     static private RemoteProcess<(GamePlayer nightmare, Vector2[] pos)> RpcNight = new("Nightmare", (message, calledByMe) => {
-        message.pos.Do(p =>
-        {
-            GenerateShadow(p, () => message.nightmare.CanKill(GamePlayer.LocalPlayer!));
-            if (!calledByMe && disposableNightSeedOption) NebulaSyncObject.LocalInstantiate(NightmareSeed.MyTempTag, [p.x, p.y, message.nightmare.PlayerId]);
-        });
+        message.pos.Do(p => GenerateShadow(p, () => message.nightmare.CanKill(GamePlayer.LocalPlayer!)));
 
         //称号のためのチェック
         var pos = message.pos;

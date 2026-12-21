@@ -12,6 +12,7 @@
 "role.plague.ability.main" : "在任务阶段，收集毒素并注入到幸存者身上，被注入的玩家会成为污染源。<br>污染有两个方式，分别是<b>直接污染</b>和<b>间接污染</b>。<br><br><b>直接污染</b>：鸦医直接向幸存者注入，使目标完全污染。<br><b>间接污染</b>：与拥有污染源的幸存者停留一段时间，当进度达到100%时完全污染。"
 "role.plague.ability.plant" : "<title>猪笼草</title>地图上会出现最多<var>%PLANTS%</var>株可采集毒素的猪笼草。<br>被采集的猪笼草需要等到下次会议结束时才能重新采集。"
 "role.plague.ability.use" : "<title>采集</title>从猪笼草中获取毒素。<br>多次获取直到瓶子装满。"
+"role.plague.mapObject.poisonPod" : "毒猪笼草"
 "role.plague.ability.infect" : "<title>污染</title>装满后对其他幸存者进行注入。<br>最多可以直接污染<var>%BOTTLES%</var>名幸存者。"
 "role.plague.tips" : "・会议结束后的前10秒不会增加污染进度。<br>・猪笼草被采集时<var>%VISUAL%</var>。"
 "role.plague.tips.visual.visual" : "所有人都更新"

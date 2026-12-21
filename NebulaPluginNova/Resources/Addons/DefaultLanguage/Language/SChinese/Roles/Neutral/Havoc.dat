@@ -10,7 +10,7 @@
 "role.havoc.winCond" : "杀死其他所有玩家。"
 "role.havoc.ability.title" : "固有能力【混乱无序】"
 "role.havoc.ability.main" : "可以啃食尸体以强化自身能力。<br>合理使用嚎鸣争取吞噬更多尸体或击杀更多玩家。"
-"role.havoc.ability.devour" : "<title>啃食</title>啃食尸体。每啃食1具尸体，击杀冷却缩短<var>%REDUC%</var>秒。<br>啃食<var>%VENT%</var>具后获得使用通风口能力。<br>啃食<var>%PING%</var>具后，使用嚎鸣可以知晓附近玩家的位置。"
+"role.havoc.ability.devour" : "<title>啃食</title>啃食尸体。每啃食1具尸体，击杀冷却缩短<var>%REDUC%</var>秒。<br>啃食<var>%VENT%</var>具后获得使用通风口能力。<br>啃食<var>%PING%</var>具后，使用嚎鸣可以感知附近玩家的位置。"
 "role.havoc.ability.devouredCorpse" : "<title>被啃食的尸体</title>被啃食后的尸体外观会发生变化。<br>该尸体仍然可以报告，但不能拖动。"
 "role.havoc.ability.havoc" : "<title>嚎鸣</title>发动后，在<var>%DURATION%</var>秒期间，不能报告尸体与发起紧急会议。<br>嚎鸣会响彻整个地图，但没有具体指向。"
  
@@ -24,14 +24,15 @@
 "options.role.havoc.maxDevourLevel.detail" : "配置可以啃食尸体的最大次数。<br>达到上限后，能力将强化到最大。"
 "options.role.havoc.havocCooldown" : "嚎鸣冷却时间"
 "options.role.havoc.havocDuration" : "嚎鸣持续时间"
-"options.role.havoc.requiredKillingForVent" : "解锁通风口使用能力所需啃食数"
+"options.role.havoc.requiredDevourForVent" : "解锁通风口使用能力所需啃食数"
 "options.role.havoc.requiredDevourForSearch" : "解锁感知能力所需啃食数"
 "options.role.havoc.clearHavocSEDistance" : "可清晰听到嚎鸣音效范围"
 "options.role.havoc.clearHavocSEDistance.detail" : "在指定范围内的玩家可以清晰听到嚎鸣的声音。<br>范围外音效会变得模糊。"
  
 # Game
- 
- 
+
+"gameAction.havoc.devour" : "啃食尸体"
+
 # UI
  
 "button.label.devour" : "啃食"
@@ -39,8 +40,8 @@
  
 # Stats
  
-"stats.label.devour" : "啃食尸体次数"
-"stats.label.havoc" : "使用嚎鸣次数"
+"stats.havoc.devour" : "啃食尸体次数"
+"stats.havoc.havoc" : "使用嚎鸣次数"
  
 # Titles
  

@@ -14,6 +14,7 @@
 "role.oracle.ability.oracle" : "<title>Oracle</title>Divine the player's current role.<br>%DIE%"
 "role.oracle.ability.oracle.die" : "However, if you divine %ROLES%, you will <var>die</var>."
 "role.oracle.ability.oracle.die.split" : ", "
+"role.oracle.tips" : "・If the Oracle divines a player with a forbidden role, the Oracle dies. The cause of death in this case is <b>%STATE_PUNISHED%</b>."
 
 # Options
 

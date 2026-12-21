@@ -23,6 +23,8 @@
 "options.map.spawnCandidatesFilter" : "Spawn Candidates Filter"
 "options.map.silentVents" : "Silent Vents"
 "options.map.silentVents.detail" : "When turned on, the opening and closing of vents outside the field of view become invisible."
+"options.map.silentDoors" : "Silent Doors"
+"options.map.silentDoors.detail" : "When turned on, the opening and closing of doors outside the field of view become invisible."
 "options.map.canOpenMapWhileUsingUtility" : "Can Open Map While Using Utility"
 "options.map.canOpenMapWhileUsingUtility.detail" : "When turned on, the map can be opened even while using ladders, elevators, or hiding in vents."
 "options.map.numOfTeleporter" : "# Of Teleporter Pairs"

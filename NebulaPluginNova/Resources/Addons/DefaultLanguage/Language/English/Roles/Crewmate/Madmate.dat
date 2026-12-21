@@ -12,7 +12,7 @@
 "role.madmate.ability.title" : "Inherent Ability [Fanatic]"
 "role.madmate.ability.main" : ""
 "role.madmate.ability.suicide" : "<title>Suicide</title>Can commit suicide at any time."
-"role.madmate.tips" : ""
+"role.madmate.tips" : "・The cause of death of players dragged down upon exile is <b>%STATE_EMBROILED%</b>."
 
 # Options
 

@@ -13,7 +13,7 @@
 "role.whammy.ability.place.sound" : "Placing a balloon produces a sound that can be heard around."
 "role.whammy.ability.minigame" : "<title>Slingshot</title>Pop balloons with slingshots located in several places on the map.<br>You can definitely pop the balloon by visiting up to <var>%MINIGAME%</var> locations."
 "role.whammy.mapObject.slingshot" : "Slingshot"
-"role.whammy.tips" : "・Balloons flutter in the wind. Try going to places where strong winds are likely to blow...?"
+"role.whammy.tips" : "・Balloons flutter in the wind. Try going to places where strong winds are likely to blow...?<br>・The cause of death of players lifted up by a balloon they could not pop is <b>%STATE_BALLOON%</b>."
 
 # Options
 

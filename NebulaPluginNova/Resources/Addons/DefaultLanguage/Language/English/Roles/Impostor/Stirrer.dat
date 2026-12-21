@@ -11,7 +11,7 @@
 "role.stirrer.ability.main" : "Stir for the players and cause a fake sabotage."
 "role.stirrer.ability.stir" : "<title>Stir</title>Give the target a fake sabotage charge needed to activate fake sabotage."
 "role.stirrer.ability.fakeSabo" : "<title>Fake Sabotage</title> Consume 1 charge the player has to cause fake sabotage.<br>The type of fake sabotage is randomly determined for each player."
-"role.stirrer.tips" : "・Fake sabotage is immediately canceled if you try to restore the sabotage yourself.<br>・If a fake emergency sabotage is left unrestored until time runs out, the player who received the fake sabotage will die."
+"role.stirrer.tips" : "・Fake sabotage is immediately canceled if you try to restore the sabotage yourself.<br>・If a fake emergency sabotage is left unrestored until time runs out, the player who received the fake sabotage will die.<br>・The cause of death of players killed by a fake emergency sabotage is <b>%STATE_DERANGED%</b>."
 
 # Options
 

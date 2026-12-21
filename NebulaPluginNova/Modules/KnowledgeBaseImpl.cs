@@ -14,6 +14,7 @@ internal class KnowledgeBaseImpl : Virial.Media.KnowledgeBase
     private readonly List<DeathCauseEntry> deathCauses = [];
     private readonly List<ExtraWinPhaseEntry> extraWinPhases = [];
     private readonly List<MapObjectEntry> mapObjects = [];
+    private readonly List<SpecialGameEndEntry> specialGameEnds = [];
 
     private KnowledgeBaseImpl()
     {
@@ -44,13 +45,20 @@ internal class KnowledgeBaseImpl : Virial.Media.KnowledgeBase
 
     public IEnumerable<DeathCauseEntry> DeathCauses => deathCauses;
 
-    public void RegisterExtraWinPhase(DefinedAssignable assignable, ExtraWinCheckPhase phase)
+    public void RegisterExtraWinPhase(DefinedAssignable assignable, ExtraWinCheckPhase phase, bool withDetail = false, bool detailDependsOnSettings = false)
     {
         extraWinPhases.RemoveAll(e => e.Assignable == assignable);
-        extraWinPhases.Add(new(assignable, phase));
+        extraWinPhases.Add(new(assignable, phase, withDetail ? new TranslateTextComponent("role." + assignable.InternalName + ".extraWin.tips") : null, detailDependsOnSettings));
     }
 
     public IEnumerable<ExtraWinPhaseEntry> ExtraWinPhases => extraWinPhases;
+
+    public void RegisterSpecialGameEnd(GameEnd gameEnd, int priority)
+    {
+        specialGameEnds.Add(new(gameEnd, priority));
+    }
+
+    public IEnumerable<SpecialGameEndEntry> SpecialGameEnds => specialGameEnds;
 
     public void RegisterMapObject(string id, TextComponent name, Image image, MapObjectType type)
     {

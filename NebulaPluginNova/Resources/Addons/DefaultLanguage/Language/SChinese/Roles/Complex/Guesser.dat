@@ -19,4 +19,6 @@
 # Status
 
 "state.guessed" : "赌杀"
+"state.guessed.detail" : "被%ROLE:GUESSER%或%ROLE:NEMESIS%等猜测出真实职业。"
 "state.misguessed" : "误赌"
+"state.misguessed.detail" : "猜测出错误职业。"

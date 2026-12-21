@@ -13,6 +13,7 @@
 "role.spectre.ability.fries" : "<title>Fries</title>Plates appear on the map. Interact with plates with fries to start a mini-game of eating fries.<br>You will starve to death if your satiety runs out.<br>To win, you need to maintain a certain level of satiety at the end of the game."
 "role.spectre.mapObject.dish" : "Plate of Fries"
 "role.spectre.ability.vanish" : "<title>Vanish</title>Become invisible for a while. Activating invisibility consumes satiety.<br>Can only be activated if you can maintain satiety equivalent to 1 serving of fries even after consumption."
+"role.spectre.tips" : "・If time runs out before the Spectre eats, the Spectre dies. The cause of death in this case is <b>%STATE_STARVED%</b>."
 
 # Options
 

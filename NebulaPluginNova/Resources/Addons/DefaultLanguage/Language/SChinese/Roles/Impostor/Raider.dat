@@ -37,6 +37,7 @@
 # Status
 
 "state.beaten" : "中斧"
+"state.beaten.detail" : "被%ROLE:RAIDER%的斧子击中。"
 
 # Stats
 
@@ -56,3 +57,6 @@
 "achievement.raider.challenge.flavor" : "左手拿酒，右手持斧，跳着小舞。"
 "achievement.raider.challenge.splitted.0" : "飞天的"
 "achievement.raider.challenge.splitted.2" : "神斧"
+
+"achievement.raider.common2.title" : "你以为你能逃得掉吗"
+"achievement.raider.common2.goal" : "使用斧头累计击杀10次不在视野内玩家。"

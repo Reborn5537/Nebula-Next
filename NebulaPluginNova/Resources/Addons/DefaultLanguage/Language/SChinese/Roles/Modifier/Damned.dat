@@ -38,6 +38,7 @@
 # Status
 
 "state.cursed" : "诅咒"
+"state.cursed.detail" : "因试图击杀%ROLE:DAMNED%导致被%ROLE:DAMNED%的诅咒反噬。"
 
 # Stats
 

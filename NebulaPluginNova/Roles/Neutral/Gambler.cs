@@ -110,7 +110,7 @@ internal class Gambler : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     static private readonly MultiImage chipsImage = DividedSpriteLoader.FromResource("Nebula.Resources.GamblerChip.png", 100f, 10, 1);
     static private readonly Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.DeceiveButton.png", 115f);
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     bool IAssignableDocument.HasWinCondition => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
@@ -121,6 +121,7 @@ internal class Gambler : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
     {
         yield return new("%NUM%", GoalChipsOption.GetValue().ToString());
+        yield return IAssignableDocument.GetDeathCause("%STATE_LOST%", PlayerStates.Lost);
     }
 
     [NebulaRPCHolder]

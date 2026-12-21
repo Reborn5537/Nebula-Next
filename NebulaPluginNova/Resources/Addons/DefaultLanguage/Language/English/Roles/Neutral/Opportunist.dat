@@ -7,6 +7,7 @@
 # Document
 
 "role.opportunist.doc" : "A neural who wins by surviving until the end."
+"role.opportunist.extraWin.tips" : "If you are alive at the end of the game and have completed all of your tasks, you win additionally."
 
 # Options
 

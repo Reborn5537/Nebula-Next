@@ -12,6 +12,7 @@
 "role.sheriff.ability.kill" : "<title>キル</title>キルを試みます。相手がクルーメイトであった場合、<b>誤射</b>し自分が死亡します。<br>%VENT%"
 "role.sheriff.ability.kill.vent" : "<var>ベント内のプレイヤーもキルできます。</var>"
 "role.sheriff.ability.seal" : "<title>能力封印</title>死体が報告されるまで、あるいはレポートボタンが光るまでキル能力は封印されています。"
+"role.sheriff.tips" : "・誤射によって死亡した場合の死因は<b>%STATE_MISFIRED%</b>になります。"
 
 # Options
 

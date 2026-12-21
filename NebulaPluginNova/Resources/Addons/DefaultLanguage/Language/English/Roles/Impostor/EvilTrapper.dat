@@ -13,7 +13,7 @@
 "role.evilTrapper.ability.killTrap" : "<title>Kill Trap</title>An invisible trap. Kills players (excluding allies) who step on it.<br>Only activates while the Evil Trapper's kill cooldown is active.<br>%SE%"
 "role.evilTrapper.ability.killTrap.se" : "A unique placement sound is played when setting a kill trap."
 "role.evilTrapper.ability.killTrapBroken" : "<title>Broken Kill Trap</title>Kill traps activate only once.<br>Traps that kill players break and become visible to all players."
-"role.evilTrapper.tips" : "・Switch the type of trap to place with the %KEY% key.<br>・Placing a trap takes %SEC% seconds, and you will be stunned in place during placement."
+"role.evilTrapper.tips" : "・Switch the type of trap to place with the %KEY% key.<br>・Placing a trap takes %SEC% seconds, and you will be stunned in place during placement.<br>・The cause of death of players killed by a kill trap is <b>%STATE_TRAPPED%</b>."
 
 # Options
 

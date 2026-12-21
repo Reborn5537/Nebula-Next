@@ -39,6 +39,7 @@
 # Status
 
 "state.misfired" : "走火"
+"state.misfired.detail" : "%ROLE:SHERIFF%试图击杀船员阵营的玩家。"
 
 # Stats
 

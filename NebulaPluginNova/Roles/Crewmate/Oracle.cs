@@ -165,7 +165,7 @@ internal class Oracle : DefinedSingleAbilityRoleTemplate<Oracle.Ability>, Define
     static public readonly Oracle MyRole = new();
     static private readonly GameStatsEntry StatsOracle = NebulaAPI.CreateStatsEntry("stats.oracle.oracle", GameStatsCategory.Roles, MyRole);
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => DieOnDividingOracleOption || DieOnDividingOpportunistOption;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
@@ -181,6 +181,7 @@ internal class Oracle : DefinedSingleAbilityRoleTemplate<Oracle.Ability>, Define
         if (DieOnDividingOracleOption) roles.Add(MyRole);
         yield return new("%DIE%", roles.Count > 0 ? Language.Translate("role.oracle.ability.oracle.die") : "");
         yield return new("%ROLES%", string.Join(Language.Translate("role.oracle.ability.oracle.die.split"), roles.Select(r => r.DisplayColoredName)));
+        yield return IAssignableDocument.GetDeathCause("%STATE_PUNISHED%", PlayerStates.Punished);
     }
 
     static private readonly Image buttonImage = SpriteLoader.FromResource("Nebula.Resources.Buttons.OracleButton.png", 115f);

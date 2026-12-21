@@ -497,7 +497,19 @@ public class NebulaGUIWidgetEngine : Virial.Media.GUI
 
 
     public Virial.Media.GUIWidget Margin(FuzzySize margin) => new NoSGUIMargin(GUIAlignment.Center, new(margin.Width ?? 0f, margin.Height ?? 0f));
-    public Virial.Media.GUIWidget LinkedText(GUIAlignment alignment, Virial.Text.TextAttribute attribute, string rawText) => new NoSGUIText(alignment, attribute, new RawTextComponent(LinkedTextHelper.Expand(rawText))) { PostBuilder = LinkedTextHelper.SetUp };
+    public Virial.Media.GUIWidget LinkedText(GUIAlignment alignment, Virial.Text.TextAttribute attribute, string rawText) => new NoSGUIText(alignment, attribute, new RawTextComponent(LinkedTextHelper.Expand(rawText))) { PostBuilder = text => LinkedTextHelper.SetUp(text) };
+    public Virial.Media.GUIWidget LinkedText(GUIAlignment alignment, Virial.Text.TextAttribute attribute, string rawText, Func<DefinedAssignable, Virial.Media.GUIWidget?> roleOverlay) => new NoSGUIText(alignment, attribute, new RawTextComponent(LinkedTextHelper.Expand(rawText))) { PostBuilder = text => LinkedTextHelper.SetUp(text, roleOverlay) };
+    public Virial.Media.GUIWidget PresentationView(GUIAlignment alignment, Virial.Compat.Vector2 size, Virial.Media.Presentations.Presentation presentation, bool isMasked = true, bool withFrame = true, bool clickToRestart = true, float speed = 1f, Virial.Color? frameColor = null, Virial.Color? backgroundColor = null) =>
+        new GUIPresentationView(alignment, size, presentation)
+        {
+            IsMasked = isMasked,
+            WithFrame = withFrame,
+            ClickToRestart = clickToRestart,
+            Speed = speed,
+            FrameColor = frameColor ?? GUIPresentationView.DefaultFrameColor,
+            BackgroundColor = backgroundColor ?? GUIPresentationView.DefaultBackgroundColor
+        };
+
     public Virial.Media.GUIWidget MapImage(GUIAlignment alignment, byte mapId, float width, IEnumerable<(Virial.Media.GUIWidget widget, Virial.Compat.Vector2 position)> contents) =>
         new NoSGameObjectGUIWrapper(alignment, () =>
         {

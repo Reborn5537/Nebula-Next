@@ -12,7 +12,7 @@
 "role.madmate.ability.title" : "固有能力 "狂死""
 "role.madmate.ability.main" : ""
 "role.madmate.ability.suicide" : "<title>自殺</title>任意のタイミングで自殺できます。"
-"role.madmate.tips" : ""
+"role.madmate.tips" : "・追放時の巻き込みで死亡したプレイヤーの死因は<b>%STATE_EMBROILED%</b>になります。"
 
 # Options
 

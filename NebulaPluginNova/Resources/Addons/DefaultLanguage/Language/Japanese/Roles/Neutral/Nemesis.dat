@@ -8,6 +8,7 @@
 
 "role.nemesis.doc" : "会議中に他プレイヤーの役職を推察できる第三陣営です。<br>ミス許容回数を超えて推察に失敗すると死亡します。"
 "role.nemesis.winCond" : "推察を<var>%NUM%</var>回成功させる。"
+"role.nemesis.tips" : "・推察されたプレイヤーの死因は<b>%STATE_GUESSED%</b>、推察に失敗して死亡した場合の死因は<b>%STATE_MISGUESSED%</b>になります。"
 
 # Options
 

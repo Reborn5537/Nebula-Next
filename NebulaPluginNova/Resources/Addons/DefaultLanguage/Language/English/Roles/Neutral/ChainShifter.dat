@@ -7,6 +7,18 @@
 # Document
 
 "role.chainShifter.doc" : "A neutral with no victory condition. Swap roles with someone."
+"role.chainShifter.tips.shiftCondition" : "・If the Chain Shifter is alive when a meeting starts and the target is alive when the meeting ends, their roles are swapped."
+"role.chainShifter.tips.shiftCondition.caption.success" : "If both are alive until the meeting ends, their roles are swapped."
+"role.chainShifter.tips.shiftCondition.caption.shifterDead" : "If the Chain Shifter is dead when the meeting starts, roles are not swapped."
+"role.chainShifter.tips.shiftCondition.caption.targetDead" : "If the target is dead when the meeting ends, roles are not swapped."
+"role.chainShifter.tips.shiftCondition.caption.shifterDiesAfterMeetingStart" : "If the Chain Shifter is alive when the meeting starts, roles are swapped even if the Chain Shifter dies afterward."
+"role.chainShifter.tips.shiftCondition.otherRole" : "Target's Role"
+"role.chainShifter.tips.shiftCondition.meetingStart" : "Meeting Start"
+"role.chainShifter.tips.shiftCondition.meetingEnd" : "Meeting End"
+"role.chainShifter.tips.shiftCondition.swap" : "Swap"
+"role.chainShifter.tips.shiftCondition.noSwap" : "No Swap"
+"role.chainShifter.tips.shiftCondition.alive" : "Alive"
+"role.chainShifter.tips.shiftCondition.dead" : "Dead"
 
 # Options
 

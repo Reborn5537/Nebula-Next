@@ -115,6 +115,7 @@ public static class GeneralConfigurations
     static internal IntegerConfiguration SpawnCandidatesOption = NebulaAPI.Configurations.Configuration("options.map.spawnCandidates", (1, 8), 1, () => (SpawnMethodOption.GetValue() == 1));
     static internal IConfiguration SpawnCandidateFilterOption = NebulaAPI.Configurations.Configuration(() => null, () => NebulaAPI.GUI.LocalizedButton(Virial.Media.GUIAlignment.Center, NebulaAPI.GUI.GetAttribute(Virial.Text.AttributeAsset.OptionsTitleHalf), "options.map.spawnCandidatesFilter", _ => OpenCandidatesFilter(null)),() => SpawnMethodOption.GetValue() > 0);
     static internal BoolConfiguration SilentVentOption = NebulaAPI.Configurations.Configuration("options.map.silentVents", false);
+    static internal BoolConfiguration SilentDoorOption = NebulaAPI.Configurations.Configuration("options.map.silentDoors", false);
     static internal ValueConfiguration<int> CanOpenMapWhileUsingUtilityOption = NebulaAPI.Configurations.Configuration("options.map.canOpenMapWhileUsingUtility", ["options.switch.off", "options.switch.nonCrewmateOnly", "options.switch.on"], 0);
     static internal IntegerConfiguration NumOfTeleportationPortalOption = NebulaAPI.Configurations.Configuration("options.map.numOfTeleporter", (0, TeleportationSystem.MaxTeleporterKind), 0);
     static internal BoolConfiguration NonCrewmateCanUseTeleporterImmediatelyOption = NebulaAPI.Configurations.Configuration("options.map.nonCrewmateCanUseTeleporterImmediately", true, () => NumOfTeleportationPortalOption > 0);
@@ -178,7 +179,7 @@ public static class GeneralConfigurations
 
     static internal IConfigurationHolder MapOptions = NebulaAPI.Configurations.Holder("options.map", [ConfigurationTab.Settings], [GameModes.FreePlay, GameModes.Standard]).AppendConfigurations([
         Group("options.map.group.spawning",SpawnMethodOption, SpawnCandidatesOption, SpawnCandidateFilterOption),
-        Group("options.map.group.utilities", SilentVentOption, CanOpenMapWhileUsingUtilityOption, LadderCoolDownOption, ZiplineCoolDownOption, PlatformCooldownOption),
+        Group("options.map.group.utilities", SilentVentOption, SilentDoorOption, CanOpenMapWhileUsingUtilityOption, LadderCoolDownOption, ZiplineCoolDownOption, PlatformCooldownOption),
         Group("options.map.group.randomMap", [RandomMapOption, ..RandomMapEntries.Select(e => e.Configuration)]),
         Group("options.map.group.footstep", CanHearOthersFootstepOption, OthersFootstepRangeOption),
         Group("options.map.group.teleporter", NumOfTeleportationPortalOption, NonCrewmateCanUseTeleporterImmediatelyOption),

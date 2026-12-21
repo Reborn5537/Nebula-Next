@@ -7,6 +7,7 @@
 # Document
 
 "role.impostor.doc" : "只是一个无名小卒，没任何能力。<br><b>也许可以成为船中的传奇</b>"
+"role.impostor.tips" : "・破坏胜利的情况下，幸存者不会死亡，会被视为存活的状态下结束游戏。"
 
 # Options
 

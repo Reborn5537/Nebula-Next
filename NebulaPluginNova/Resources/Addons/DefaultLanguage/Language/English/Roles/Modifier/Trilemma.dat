@@ -11,6 +11,7 @@
 "role.trilemma.winCond.block" : "After satisfying your own victory condition while alive,<br>both remaining Trilemma members must be dead at the end of the game.<br>If either one of the remaining is alive, you lose the victory."
 "role.trilemma.winCond.additional" : "After satisfying your own victory condition while alive,<br>both remaining Trilemma members must be dead at the end of the game.<br>If either one of the remaining is alive, you lose the victory."
 "role.trilemma.winCond.overwrite" : "After satisfying your own victory condition while alive,<br>if both remaining Trilemma members are dead at the end of the game,<br>you seize the victory. If either one of the remaining is alive, you lose the victory."
+"role.trilemma.extraWin.tips.additional" : "If you are <var>alive</var> and the other two Trilemmas are <var>dead</var>,<br>you win additionally no matter which win ends the game."
 
 # Options
 

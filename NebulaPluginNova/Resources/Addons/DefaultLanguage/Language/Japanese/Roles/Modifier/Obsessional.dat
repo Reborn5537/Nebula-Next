@@ -12,6 +12,9 @@
 "role.obsessional.winCond.canWinEvenIfTargetDie" : "%SELF%執着対象が勝利すると自身も一緒に追加勝利します。<br>自身の役職の勝利条件は<b><color=#ff0000ff>失われます</color></b>。"
 "role.obsessional.winCond.cannotWinIfTargetDie" : "%SELF%執着対象が<var>生きたまま</var>勝利すると自身も一緒に追加勝利します。<br>自身の役職の勝利条件は<b><color=#ff0000ff>失われます</color></b>。"
 "role.obsessional.winCond.cannotWinIfSelfDie" : "自身が<var>生存</var>しており、かつ"
+"role.obsessional.extraWin.tips.main" : "執着対象が勝利すると、自身も追加勝利します。"
+"role.obsessional.extraWin.tips.selfAlive" : "ただし、自身が<var>生存</var>している必要があります。"
+"role.obsessional.extraWin.tips.targetAlive" : "ただし、執着対象が<var>生存</var>している必要があります。"
 
 # Options
 

@@ -43,12 +43,17 @@ public class Raider : DefinedSingleAbilityRoleTemplate<Raider.Ability>, DefinedR
 
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.AsUniqueKillAbility;
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
         yield return new(buttonSprite, "role.raider.ability.equip");
         yield return new(ModAbilityButtonImpl.VanillaKillImage, "role.raider.ability.kill");
+    }
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_BEATEN%", PlayerState.Beaten);
     }
 
     [NebulaPreprocess(PreprocessPhase.PostRoles)]

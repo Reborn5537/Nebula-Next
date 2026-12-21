@@ -44,6 +44,7 @@
 # Status
 
 "state.frenzied" : "疯癫"
+"state.frenzied.detail" : "被%ROLE:DANCER%的死亡之舞击杀。"
 
 # Stats
 

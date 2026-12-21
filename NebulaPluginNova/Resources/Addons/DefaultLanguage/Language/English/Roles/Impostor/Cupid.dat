@@ -12,7 +12,7 @@
 "role.cupid.ability.main" : "Choose guides to destruction. Select two players to bind them as Lovers."
 "role.cupid.ability.lover" : "<title>Select</title>Choose the players to bind as Lovers.<br>Once 2 players are selected, the <b>red thread</b> becomes usable."
 "role.cupid.ability.laser" : "<title>Red Thread</title>Manifest a red thread between Lovers.<br>The laser of the red thread appears <var>%CUPID_DELAY%</var> seconds after clicking the button.<br>The red thread can be manifested a total of 4 times: once by each Lover and twice by the Cupid."
-"role.cupid.tips" : "・The Cupid and the Lovers are <b>not allies</b> with each other. Find a way to deal with them before the game ends.<br> After all, they are just playthings.<br>・The Cupid cannot kill the Lovers they created.<br>・If a selected player is dead when selecting the second player or manifesting the red thread for the first time,<br> the dead player is excluded from the selection, and you can select a player again."
+"role.cupid.tips" : "・The Cupid and the Lovers are <b>not allies</b> with each other. Find a way to deal with them before the game ends.<br> After all, they are just playthings.<br>・The Cupid cannot kill the Lovers they created.<br>・If a selected player is dead when selecting the second player or manifesting the red thread for the first time,<br> the dead player is excluded from the selection, and you can select a player again.<br>・The cause of death of players killed by touching the red thread is <b>%STATE_LASER%</b>."
 
 # Options
 

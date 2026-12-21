@@ -11,7 +11,7 @@
 "role.destroyer.ability.title" : "固有能力 "クラッシュキル""
 "role.destroyer.ability.main" : "デストロイヤーは通常のキルの代わりに、プレイヤーを押し潰す<b>クラッシュキル</b>ができます。<br>クラッシュキルは少し時間がかかりますが、その場に死体を残しません。"
 "role.destroyer.ability.leftEvidence" : "<title>血痕</title>キルの現場にはプレイヤー色の<var>血痕</var>が残ります。<br>血痕は通報できませんが、重要な推理材料のひとつになります。"
-"role.destroyer.tips" : "・キルする相手の左右に十分なスペースがない場合、キルできません。<br>　狭い場所に気を付けましょう。<br>・押しつぶしている間、周囲にもその音が漏れ聞こえます。%REPORT%"
+"role.destroyer.tips" : "・キルする相手の左右に十分なスペースがない場合、キルできません。<br>　狭い場所に気を付けましょう。<br>・押しつぶしている間、周囲にもその音が漏れ聞こえます。%REPORT%<br>・クラッシュキルで死亡したプレイヤーの死因は<b>%STATE_CRUSHED%</b>になります。"
 "role.destroyer.tips.report" : "<br>・押し潰している間のキル現場を通報できます。"
 
 # Options

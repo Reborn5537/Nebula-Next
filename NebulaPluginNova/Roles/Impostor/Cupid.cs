@@ -57,6 +57,7 @@ internal class Cupid : DefinedSingleAbilityRoleTemplate<Cupid.Ability>, DefinedR
     IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
     {
         yield return new("%CUPID_DELAY%", LaserDelayByCupidOption.GetValue().DecimalToString("1"));
+        yield return IAssignableDocument.GetDeathCause("%STATE_LASER%", PlayerState.Laser);
     }
     public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility
     {

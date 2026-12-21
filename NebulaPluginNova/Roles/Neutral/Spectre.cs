@@ -447,7 +447,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     }
 
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     bool IAssignableDocument.HasWinCondition => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
@@ -459,6 +459,7 @@ internal class Spectre : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
     {
         yield return new("%NUM%", RequiredSatietyForWinningOption.GetValue().DecimalToString("1"));
+        yield return IAssignableDocument.GetDeathCause("%STATE_STARVED%", PlayerState.Starved);
     }
 
     static private Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.SpectreButton.png", 115f);

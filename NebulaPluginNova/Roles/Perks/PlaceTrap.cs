@@ -6,8 +6,7 @@ namespace Nebula.Roles.Perks;
 internal class PlaceTrap : PerkFunctionalInstance
 {
     private bool used = false;
-    private NebulaSyncObjectReference? obj = null;
-    private Vector2 pos = Vector2.zero;
+    private int? trapId = null;
     private bool isAccel;
     static PerkFunctionalDefinition AccelTrap = new("accelTrap", PerkFunctionalDefinition.Category.Standard, new PerkDefinition("accelTrap", 5, 41, new(65, 122, 186)), (def, instance) => new PlaceTrap(def, instance, true));
     static internal PerkFunctionalDefinition DecelTrap = new("decelTrap", PerkFunctionalDefinition.Category.NoncrewmateOnly, new PerkDefinition("decelTrap", 5, 42, new(184, 45, 51), Virial.Color.ImpostorColor), (def, instance) => new PlaceTrap(def, instance, false));
@@ -24,12 +23,12 @@ internal class PlaceTrap : PerkFunctionalInstance
         if (used || MyPlayer.IsDead) return;
 
         Vector2 pos = (Vector2)MyPlayer.Position + new Vector2(0f, 0.085f);
-        this.pos = pos;
-        obj = NebulaSyncObject.LocalInstantiate(Complex.Trapper.Trap.MyLocalTag, [isAccel ? 0 : 1, pos.x, pos.y]);
+        var trap = Complex.Trapper.Trap.GenerateTrap(isAccel ? 0 : 1, pos, null);
+        trapId = trap.ObjectId;
         used = true;
 
         //ここも置いた本人しか知らない。会議が終わるまで周りには見えない。
-        Complex.Trapper.RpcPlaceTrap.Invoke((obj.ObjectId, isAccel ? 0 : 1, (VVector2)pos));
+        Complex.Trapper.RpcPlaceTrap.Invoke((trap.ObjectId, isAccel ? 0 : 1, (VVector2)pos));
     }
 
     void OnUpdate(GameHudUpdateEvent ev)
@@ -39,10 +38,10 @@ internal class PlaceTrap : PerkFunctionalInstance
 
     void OnUpdate(MeetingEndEvent ev)
     {
-        if(obj != null)
+        if (trapId.HasValue)
         {
-            NebulaSyncObject.RpcInstantiate(Complex.Trapper.Trap.MyGlobalTag, [isAccel ? 0 : 1, pos.x, pos.y, obj.ObjectId]);
-            NebulaSyncObject.LocalDestroy(obj.ObjectId);
+            Complex.Trapper.RpcPublishTraps.Invoke([trapId.Value]);
+            trapId = null;
         }
     }
 }

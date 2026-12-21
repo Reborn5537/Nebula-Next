@@ -8,6 +8,7 @@
 
 "role.nemesis.doc" : "A neutral role that can guess other players' roles during meetings.<br>A wrong guess does not kill the Nemesis as long as allowed misses remain."
 "role.nemesis.winCond" : "Guess correctly <var>%NUM%</var> times."
+"role.nemesis.tips" : "・The cause of death of guessed players is <b>%STATE_GUESSED%</b>, and that of a failed guess is <b>%STATE_MISGUESSED%</b>."
 
 # Options
 

@@ -510,14 +510,18 @@ public class DiscussionSupport : AbstractModule<Virial.Game.Game>, IGameOperator
         }
         else
         {
+            if (meetingLayer.AsBoolFast())
+            {
+                Store();
+                GameObject.Destroy(meetingLayer);
+            }
             ResetAll();
-            if(meetingLayer.AsBoolFast()) GameObject.Destroy(meetingLayer);
         }
     }
 
     void OnMeetingEnd(MeetingEndEvent ev)
     {
-        Store();
+        if (meetingLayer.AsBoolFast()) Store();
     }
 
     Vector2 MouseWorldPos => meetingLayer.AsBoolFast() ? UnityHelper.ScreenToWorldPoint(Input.mousePosition, meetingLayer.gameObject.layer) : Vector2.zero;

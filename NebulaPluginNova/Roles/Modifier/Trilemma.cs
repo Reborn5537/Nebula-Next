@@ -24,7 +24,7 @@ internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, R
 
     private Trilemma() : base("trilemma", new(113, 129, 155), [NumOfTrilemmaOption, RoleChanceOption, ImpostorAssignmentOption, NeutralAssignmentOption, WinConditionOption])
     {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true, true);
         ConfigurationHolder?.SetDisplayState(() => NumOfTrilemmaOption == 0 ? ConfigurationHolderState.Inactivated : RoleChanceOption == 100 ? ConfigurationHolderState.Emphasized : ConfigurationHolderState.Activated);
         Language.Register("role.trilemma.winCond", () => WinConditionOption.GetValue() switch
         {
@@ -33,7 +33,10 @@ internal class Trilemma : DefinedModifierTemplate, DefinedAllocatableModifier, R
             2 => Language.Translate("role.trilemma.winCond.overwrite").Color(VColor.Cyan).Bold(),
             _ => "Error case!"
         });
+        Language.Register("role.trilemma.extraWin.tips", GetExtraWinTips);
     }
+
+    static private string GetExtraWinTips() => Language.Translate(WinConditionOption.GetValue() == 1 ? "role.trilemma.extraWin.tips.additional" : "document.extraWin.none");
     string ICodeName.CodeName => "TRL";
 
     bool AssignableFilter<DefinedRole>.Test(DefinedRole role) => role.ModifierFilter?.Test(this) ?? false;

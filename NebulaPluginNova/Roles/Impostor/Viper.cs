@@ -22,7 +22,7 @@ using static UnityEngine.UI.GridLayoutGroup;
 
 namespace Nebula.Roles.Impostor;
 
-internal class Viper : DefinedSingleAbilityRoleTemplate<Viper.Ability>, HasCitation, DefinedRole
+internal class Viper : DefinedSingleAbilityRoleTemplate<Viper.Ability>, HasCitation, DefinedRole, IAssignableDocument
 {
     private Viper() : base("viper", VColor.ImpostorColor, RoleCategory.ImpostorRole, Impostor.MyTeam, [AcidCooldownOption, DissolveDurationOption, AcidLeavesBoneOption, CanReportBoneOption])
     {
@@ -41,6 +41,13 @@ internal class Viper : DefinedSingleAbilityRoleTemplate<Viper.Ability>, HasCitat
     static private readonly GameStatsEntry StatsDissolved = NebulaAPI.CreateStatsEntry("stats.viper.dissolved", GameStatsCategory.Roles, MyRole, annotation: GameStatsAnnotation.From2611);
 
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.AsUniqueKillAbility;
+
+    bool IAssignableDocument.HasTips => true;
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_DISSOLVED%", PlayerState.Dissolved);
+    }
 
     [NebulaRPCHolder]
     public class Ability : AbstractPlayerUsurpableAbility, IPlayerAbility

@@ -96,12 +96,17 @@ public class Madmate : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignabl
     static private readonly GameStatsEntry StatsEmbroil = NebulaAPI.CreateStatsEntry("stats.madmate.embroil", GameStatsCategory.Roles, MyRole);
     IEnumerable<DefinedRole> DefinedRole.GetGuessableAbilityRoles() => ((this as DefinedRole).CanSpawnInCurrentGame && !MaddenRoleOption) ? [this] : [];
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => EmbroilVotersOnExileOption;
     bool IAssignableDocument.HasAbility => CanSuicideOption;
     bool IAssignableDocument.HasWinCondition => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
         yield return new(Instance.SuicideButtonImage, "role.madmate.ability.suicide");
+    }
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_EMBROILED%", PlayerState.Embroiled);
     }
 
     public class Instance : RuntimeAssignableTemplate, RuntimeRole

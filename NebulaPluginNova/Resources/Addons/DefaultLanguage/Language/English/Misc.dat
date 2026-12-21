@@ -73,6 +73,7 @@
 "installationStatus.amongUs" : "Among Us"
 "installationStatus.nos" : "NoS"
 "installationStatus.notInstalled" : "Not installed"
+"installationStatus.scriptNotLoaded" : "Scripts not loaded"
 
 # Versions
 

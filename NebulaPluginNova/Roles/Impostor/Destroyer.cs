@@ -60,6 +60,7 @@ public class Destroyer : DefinedSingleAbilityRoleTemplate<Destroyer.Ability>, De
     IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
     {
         yield return new("%REPORT%", CanReportKillSceneOption ? Language.Translate("role.destroyer.tips.report") : "");
+        yield return IAssignableDocument.GetDeathCause("%STATE_CRUSHED%", PlayerState.Crushed);
     }
 
     static private Image spriteBloodPuddle = SpriteLoader.FromResource("Nebula.Resources.BloodPuddle.png", 130f);

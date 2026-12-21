@@ -13,6 +13,9 @@
 "role.vanity.ability.title" : "Inherent Ability [Justice Execution?]"
 "role.vanity.ability.main" : "Unlike the Sheriff, never fails to kill."
 "role.vanity.ability.kill" : "Can kill regardless of the opponent's team."
+"role.vanity.extraWin.tips.crewmate" : "If you have not killed any Crewmate, you win additionally with %END:crewmate%."
+"role.vanity.extraWin.tips.killed" : "If you have killed a Crewmate, you win additionally with any win <var>other than</var> %END:crewmate%."
+"role.vanity.extraWin.tips.survive" : "You must be <var>alive</var> to win additionally."
 
 # Options
 

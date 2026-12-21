@@ -45,7 +45,7 @@ public class Bubblegun : DefinedSingleAbilityRoleTemplate<Bubblegun.Ability>, De
     static private readonly GameStatsEntry StatsBubble = NebulaAPI.CreateStatsEntry("stats.bubblegun.bubble", GameStatsCategory.Roles, MyRole);
     static float BubbleDistance => 1.2f;
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
@@ -53,7 +53,7 @@ public class Bubblegun : DefinedSingleAbilityRoleTemplate<Bubblegun.Ability>, De
         yield return new(killButtonSprite, "role.bubblegun.ability.kill");
     }
 
-    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements() => IAssignableDocument.GetComparisonWithKillCooldown("%BUBBLE%", "%SEC%", "role.bubblegun.ability.sec", BubbleCoolDownOption.Cooldown);
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements() => [.. IAssignableDocument.GetComparisonWithKillCooldown("%BUBBLE%", "%SEC%", "role.bubblegun.ability.sec", BubbleCoolDownOption.Cooldown), IAssignableDocument.GetDeathCause("%STATE_BUBBLED%", PlayerState.Bubbled)];
 
 
     static private Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.BubblegunButton.png", 115f);

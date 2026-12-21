@@ -73,6 +73,7 @@
 "installationStatus.amongUs" : "Among Us"
 "installationStatus.nos" : "NoS"
 "installationStatus.notInstalled" : "未導入"
+"installationStatus.scriptNotLoaded" : "スクリプト未読込"
 
 # Versions
 

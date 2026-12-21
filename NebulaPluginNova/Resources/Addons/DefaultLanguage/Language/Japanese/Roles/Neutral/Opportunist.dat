@@ -7,6 +7,7 @@
 # Document
 
 "role.opportunist.doc" : "最後まで生存していると勝利する第三陣営です。"
+"role.opportunist.extraWin.tips" : "ゲーム終了時に生存しかつ、自身のタスクをすべて完了していると追加勝利します。"
 
 # Options
 

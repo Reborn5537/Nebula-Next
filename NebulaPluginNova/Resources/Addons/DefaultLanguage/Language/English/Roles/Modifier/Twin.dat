@@ -7,6 +7,7 @@
 # Document
 
 "role.twin.doc" : "A modifier for pairs of 2. Twins are chosen only from among Crewmates.<br>When either twin is about to be killed, the kill is prevented and the other one dies instead by <var>self-sacrifice</var>.<br>Only the killer can see the guard effect when a kill is prevented.<br>While both twins are alive, they can cast only <var>one vote between the two of them</var>.<br>Being a Twin grants no victory condition of its own.<br>Furthermore, if one is exiled, the other will follow and commit suicide."
+"role.twin.tips" : "・When one twin is about to be killed, the other dies in their place. The cause of death in this case is <b>%STATE_SELFSACRIFICE%</b>."
 
 # Options
 

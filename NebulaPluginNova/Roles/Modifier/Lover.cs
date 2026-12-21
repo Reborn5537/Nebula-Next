@@ -22,7 +22,8 @@ public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCit
     internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.LoversPhase;
 
     private Lover() : base("lover", new(255, 0, 184), [NumOfPairsOption, RoleChanceOption, ChanceOfAssigningImpostorsOption, AllowExtraWinOption, AllowExtraWinViaCrewWinOption, BlockRoleWinOption, AvengerModeOption]) {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true, true);
+        Language.Register("role.lover.extraWin.tips", GetExtraWinTips);
         ConfigurationHolder?.ScheduleAddRelated(() => [Neutral.Avenger.MyRole.ConfigurationHolder!]);
         ConfigurationHolder?.SetDisplayState(() => NumOfPairsOption == 0 ? ConfigurationHolderState.Inactivated : RoleChanceOption == 100 ? ConfigurationHolderState.Emphasized : ConfigurationHolderState.Activated);
         ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Lover.png");
@@ -47,6 +48,19 @@ public class Lover : DefinedModifierTemplate, DefinedAllocatableModifier, HasCit
     static internal BoolConfiguration AvengerModeOption = NebulaAPI.Configurations.Configuration("options.role.lover.avengerMode", false);
 
     static public Lover MyRole = new Lover();
+
+    static private string GetExtraWinTips()
+    {
+        if (AllowExtraWinOption)
+        {
+            string text = Language.Translate("role.lover.extraWin.tips.main");
+            if (!AllowExtraWinViaCrewWinOption) text += "<br>" + Language.Translate("role.lover.extraWin.tips.exceptCrewmate");
+            return text + "<br>" + Language.Translate("role.lover.extraWin.tips.jester");
+        }
+        if (AvengerModeOption) return Language.Translate("role.lover.extraWin.tips.avengerOnly");
+        return Language.Translate("document.extraWin.none");
+    }
+
     RuntimeModifier RuntimeAssignableGenerator<RuntimeModifier>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player, arguments.Get(0, 0));
 
     SpecialAssignment[] DefinedAllocatableModifier.SpecialAssignment => NumOfPairsOption > 0 ? [new(this, NumOfPairsOption, RoleChanceOption.GetValue(), null, null)] : [];

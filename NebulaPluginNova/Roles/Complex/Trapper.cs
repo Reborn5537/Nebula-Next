@@ -19,20 +19,20 @@ file static class TrapperSystem
         null
     ];
 
-    private const int AccelTrapId = 0;
-    private const int DecelTrapId = 1;
-    private const int CommTrapId = 2;
-    private const int KillTrapId = 3;
-    public static void OnActivated(IUsurpableAbility myRole, bool isEvil, (int id,int cost)[] buttonVariation, List<Trapper.Trap> localTraps, int leftCost)
+    public const int AccelTrapId = 0;
+    public const int DecelTrapId = 1;
+    public const int CommTrapId = 2;
+    public const int KillTrapId = 3;
+    public static void OnActivated(Trapper.ITrapperAbility myRole, bool isEvil, (int id,int cost)[] buttonVariation)
     {
         Vector2? pos = null;
         int buttonIndex = 0;
         var placeButton = NebulaAPI.Modules.EffectButton(myRole, myRole.MyPlayer, Virial.Compat.VirtualKeyInput.Ability, "trapper.place",
-            Trapper.PlaceCoolDownOption, Trapper.PlaceDurationOption, "place", buttonSprites[buttonVariation[0].id]!, 
-            _ => leftCost >= buttonVariation[buttonIndex].cost, _ => leftCost > 0).SetAsUsurpableButton(myRole);
+            Trapper.PlaceCoolDownOption, Trapper.PlaceDurationOption, "place", buttonSprites[buttonVariation[0].id]!,
+            _ => myRole.LeftCost >= buttonVariation[buttonIndex].cost, _ => myRole.LeftCost > 0).SetAsUsurpableButton(myRole);
         placeButton.BindSubKey(Virial.Compat.VirtualKeyInput.AidAction, "trapper.switch", true);
         int iconVariation = isEvil ? 0 : 3;
-        placeButton.ShowUsesIcon(iconVariation, leftCost.ToString());
+        placeButton.ShowUsesIcon(iconVariation, myRole.LeftCost.ToString());
         placeButton.OnEffectStart = (button) =>
         {
             float duration = Trapper.PlaceDurationOption;
@@ -47,11 +47,11 @@ file static class TrapperSystem
 
             placeButton.StartCoolDown();
 
-            var placed = Trapper.Trap.GenerateTrap(buttonVariation[buttonIndex].id, pos!.Value);
-            localTraps.Add(placed);
-            Trapper.RpcPlaceTrap.Invoke((placed.ObjectId, placed.TypeId, placed.Position));
-            leftCost -= buttonVariation[buttonIndex].cost;
-            button.UpdateUsesIcon(leftCost.ToString());
+            var type = buttonVariation[buttonIndex].id;
+            var placed = Trapper.Trap.GenerateTrap(type, pos!.Value, myRole.AbilityId);
+            Trapper.RpcPlaceTrap.Invoke((placed.ObjectId, type, (VVector2)pos!.Value));
+            Trapper.RpcSyncCost.Invoke((myRole.AbilityId, myRole.LeftCost - buttonVariation[buttonIndex].cost));
+            button.UpdateUsesIcon(myRole.LeftCost.ToString());
             Trapper.GetPlaceStats(isEvil, buttonVariation[buttonIndex].id)?.Progress();
 
             if (Trapper.KillTrapSoundDistanceOption > 0f)
@@ -73,24 +73,14 @@ file static class TrapperSystem
         });
     }
 
-    public static void OnMeetingStart(List<Trapper.Trap> localTraps, List<Trapper.Trap>? specialTraps)
-    {
-        foreach (var lTrap in localTraps)
-        {
-            var gTrap = NebulaSyncObject.RpcInstantiate(Trapper.Trap.MyGlobalTag, [lTrap.TypeId, lTrap.Position.x, lTrap.Position.y, lTrap.ObjectId])?.SyncObject as Trapper.Trap;
-            gTrap?.SetAsOwner();
-            NebulaSyncObject.LocalDestroy(lTrap.ObjectId);
-            if (gTrap?.TypeId is KillTrapId or CommTrapId) specialTraps?.Add(gTrap!);
-        }
-        localTraps.Clear();
-    }
+    public static IEnumerable<Trapper.Trap> GetTraps(int abilityId) => NebulaSyncObject.GetObjects<Trapper.Trap>(Trapper.Trap.MyTag).Where(t => t.OwnerAbilityId == abilityId);
 
-    public static void OnInactivated(List<Trapper.Trap> localTraps, List<Trapper.Trap>? specialTraps)
+    public static IEnumerable<Trapper.Trap> GetActiveTraps(int abilityId, int typeId) => GetTraps(abilityId).Where(t => t.Published && !t.IsUsed && t.TypeId == typeId);
+
+    public static void PublishTraps(int abilityId)
     {
-        foreach (var lTrap in localTraps) NebulaSyncObject.LocalDestroy(lTrap.ObjectId);
-        foreach (var sTrap in specialTraps ?? []) NebulaSyncObject.LocalDestroy(sTrap.ObjectId);
-        localTraps.Clear();
-        specialTraps?.Clear();
+        var ids = GetTraps(abilityId).Where(t => !t.Published).Select(t => t.ObjectId).ToArray();
+        if (ids.Length > 0) Trapper.RpcPublishTraps.Invoke(ids);
     }
 }
 
@@ -123,7 +113,15 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
 
     public bool IsEvil => Category == RoleCategory.ImpostorRole;
     AbilityAssignmentStatus DefinedRole.AssignmentStatus => IsEvil ? AbilityAssignmentStatus.KillersSide : AbilityAssignmentStatus.CanLoadToMadmate;
-    public override IUsurpableAbility CreateAbility(GamePlayer player, int[] arguments) => IsEvil ? new EvilAbility(player, arguments.GetAsBool(0), arguments.Get(1, NumOfChargesOption)) : new NiceAbility(player, arguments.GetAsBool(0), arguments.Get(1, NumOfChargesOption));
+    public override IUsurpableAbility CreateAbility(GamePlayer player, int[] arguments) => IsEvil ?
+        new EvilAbility(player, arguments.GetAsBool(0), arguments.Get(1, NumOfChargesOption), RoleAbilityIdManager.GetInheritedId(arguments, 2)) :
+        new NiceAbility(player, arguments.GetAsBool(0), arguments.Get(1, NumOfChargesOption), RoleAbilityIdManager.GetInheritedId(arguments, 2));
+
+    internal interface ITrapperAbility : IUsurpableAbility
+    {
+        int AbilityId { get; }
+        int LeftCost { get; set; }
+    }
 
     static internal readonly IntegerConfiguration NumOfChargesOption = NebulaAPI.Configurations.Configuration("options.role.trapper.numOfCharges", (1, 15), 3);
     static internal readonly FloatConfiguration PlaceCoolDownOption = NebulaAPI.Configurations.Configuration("options.role.trapper.placeCoolDown", (5f, 60f, 5f), 20f, FloatConfigurationDecorator.Second);
@@ -184,13 +182,13 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
         yield return IAssignableDocument.GetKeyInput("%KEY%", Virial.Compat.VirtualKeyInput.AidAction);
         yield return new("%SEC%", PlaceDurationOption.GetValue().DecimalToString("1"));
         yield return new("%SE%", KillTrapSoundDistanceOption > 0f ? Language.Translate("role.evilTrapper.ability.killTrap.se") : "");
+        yield return IAssignableDocument.GetDeathCause("%STATE_TRAPPED%", PlayerState.Trapped);
     }
 
     [NebulaPreprocess(PreprocessPhase.PostRoles)]
     public class Trap : NebulaSyncStandardObject, IGameOperator
     {
-        public const string MyGlobalTag = "TrapGlobal";
-        public const string MyLocalTag = "TrapLocal";
+        public const string MyTag = "TrapGlobal";
 
         static readonly SpriteLoader[] trapSprites = [
             SpriteLoader.FromResource("Nebula.Resources.AccelTrap.png",150f),
@@ -203,56 +201,79 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
 
         public int TypeId;
 
-        /// <summary>置いた時に配った記録の識別子。手元だけのトラップでは0。</summary>
-        public int TrackerId;
+        /// <summary>持ち主の能力のID。能力を持たない設置者(パーク)のトラップではnull。</summary>
+        public int? OwnerAbilityId { get; private init; }
+        public bool Published { get; private set; }
+        public bool IsUsed { get; private set; } = false;
 
         private float lastAccelTime = 0f;
-        public Trap(Vector2 pos,int type, bool isLocal) : base(pos, ZOption.Back, true, trapSprites[type].GetSprite(), isLocal) {
+        private float lastAlpha = -1f;
+        private Trap(Vector2 pos, int type, int? ownerAbilityId, bool published) : base(pos, ZOption.Back, true, trapSprites[type].GetSprite(), VColor.Clear) {
             TypeId = type;
-
-            //不可視
-            if (TypeId >= 2 && !isLocal) Color = VColor.Clear;
+            OwnerAbilityId = ownerAbilityId;
+            Published = published;
         }
 
-        public void SetAsOwner()
+        private bool IsMine => OwnerAbilityId.HasValue ? RoleAbilityIdManager.IsLocalOwned(OwnerAbilityId.Value) : AmOwner;
+
+        private float GetAlpha()
         {
-            if (!(Color.A > 0f)) Color = VColor.White;
+            if (IsUsed) return 1f;
+            if (!Published) return IsMine ? 0.5f : 0f;
+            if (TypeId < 2) return 1f;
+            return IsMine ? 1f : 0f;
+        }
+
+        private void UpdateVisibility()
+        {
+            float alpha = GetAlpha();
+            if (alpha == lastAlpha) return;
+            lastAlpha = alpha;
+            Color = new(1f, 1f, 1f, alpha);
         }
 
         public override void OnInstantiated()
         {
             base.OnInstantiated();
-
-            //加速・減速トラップは全体公開と同時に周りからも見えるようになる。
-            if (TrackerId != 0 && TypeId < 2)
-                ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(TrackerId)?.SetHidden(false);
+            UpdateVisibility();
         }
 
         static Trap()
         {
-            NebulaSyncObject.RegisterInstantiater(MyGlobalTag, (args) => new Trap(new(args[1], args[2]), (int)args[0], false) { TrackerId = args.Length > 3 ? (int)args[3] : 0 });
-            NebulaSyncObject.RegisterInstantiater(MyLocalTag, (args) => new Trap(new(args[1], args[2]), (int)args[0], true));
+            NebulaSyncObject.RegisterInstantiater(MyTag, (args) => new Trap(new(args[1], args[2]), (int)args[0], args[3] < 0f ? null : (int)args[3], args[4] > 0f));
         }
 
-        static public Trap GenerateTrap(int type,Vector2 pos)
+        static public Trap GenerateTrap(int type, Vector2 pos, int? ownerAbilityId)
         {
-            return (NebulaSyncObject.LocalInstantiate(MyLocalTag, [(float)type, pos.x, pos.y]).SyncObject as Trap)!;
+            return (NebulaSyncObject.RpcInstantiate(MyTag, [(float)type, pos.x, pos.y, ownerAbilityId ?? -1, 0f]).SyncObject as Trap)!;
+        }
+
+        public void Publish()
+        {
+            Published = true;
+            UpdateVisibility();
+
+            //加速・減速トラップは全体公開と同時に周りからも見えるようになる。
+            if (TypeId < 2) ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(ObjectId)?.SetHidden(false);
         }
 
         public void SetSpriteAsUsedKillTrap()
         {
+            IsUsed = true;
             Sprite = trapSprites[4].GetSprite();
-            Color = VColor.White;
+            UpdateVisibility();
 
             //使った跡は周りからも見える。
-            var tracker = ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(TrackerId);
+            var tracker = ModSingleton<Nebula.Game.Statistics.MapObjectRecorder>.Instance?.Find(ObjectId);
             tracker?.SetStage(1);
             tracker?.SetHidden(false);
         }
 
         void Update(GameUpdateEvent ev)
         {
-            if(TypeId < 2 && !(Color.A < 1f))
+            UpdateVisibility();
+
+            if (TypeId < 2 && Published)
             {
                 //加減速トラップはそれぞれで処理する
 
@@ -278,30 +299,30 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
         }
     }
 
-    public class NiceAbility : AbstractPlayerUsurpableAbility, IPlayerAbility, IGameOperator
+    public class NiceAbility : AbstractPlayerUsurpableAbility, ITrapperAbility, IGameOperator
     {
-        private List<Trap> localTraps = [], commTraps = [];
+        public int AbilityId { get; private set; }
+        public int LeftCost { get; set; }
 
         AchievementToken<(bool cleared, int playerMask)>? acTokenChallenge = null;
-        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt()];
-        public NiceAbility(GamePlayer player, bool isUsurped, int leftCost) : base(player, isUsurped)
+        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt(), LeftCost, AbilityId];
+        public NiceAbility(GamePlayer player, bool isUsurped, int leftCost, int? abilityId) : base(player, isUsurped)
         {
+            AbilityId = RoleAbilityIdManager.IssueOrInherit(this, abilityId, id => AbilityId = id);
+            LeftCost = leftCost;
             if (AmOwner)
             {
-                TrapperSystem.OnActivated(this, false, [(0, 1), (1, 1), (2, CostOfCommTrapOption)], localTraps, leftCost);
+                TrapperSystem.OnActivated(this, false, [(0, 1), (1, 1), (2, CostOfCommTrapOption)]);
                 acTokenChallenge = new("niceTrapper.challenge", (false, 0), (val, _) => val.cleared);
             }
         }
 
-        void IGameOperator.OnReleased()
-        {
-            if (AmOwner) TrapperSystem.OnInactivated(localTraps, commTraps);
-        }
+        void IGameOperator.OnReleased() => RoleAbilityIdManager.Release(AbilityId, this);
 
         [Local]
         void OnMeetingStart(MeetingStartEvent ev)
         {
-            TrapperSystem.OnMeetingStart(localTraps, commTraps);
+            TrapperSystem.PublishTraps(AbilityId);
             acTokenChallenge!.Value.playerMask = 0;
         }
 
@@ -314,7 +335,7 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
             if (MeetingHud.Instance.AsBoolFast() || ExileController.Instance.AsBoolFast()) return;
 
             uint commMask = 0;
-            foreach(var commTrap in commTraps)
+            foreach(var commTrap in TrapperSystem.GetActiveTraps(AbilityId, TrapperSystem.CommTrapId))
             {
                 foreach (var p in NebulaGameManager.Instance!.AllPlayerInfo)
                 {
@@ -343,28 +364,28 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
         }
     }
 
-    public class EvilAbility : AbstractPlayerUsurpableAbility, IPlayerAbility, IGameOperator
+    public class EvilAbility : AbstractPlayerUsurpableAbility, ITrapperAbility, IGameOperator
     {
-        private List<Trap> localTraps = [], killTraps = [];
+        public int AbilityId { get; private set; }
+        public int LeftCost { get; set; }
 
         AchievementToken<int>? acTokenChallenge = null;
-        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt()];
-        public EvilAbility(GamePlayer player, bool isUsurped, int leftCost) : base(player, isUsurped)
+        int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt(), LeftCost, AbilityId];
+        public EvilAbility(GamePlayer player, bool isUsurped, int leftCost, int? abilityId) : base(player, isUsurped)
         {
+            AbilityId = RoleAbilityIdManager.IssueOrInherit(this, abilityId, id => AbilityId = id);
+            LeftCost = leftCost;
             if (AmOwner)
             {
-                TrapperSystem.OnActivated(this, true, [(0, 1), (1, 1), (3, CostOfKillTrapOption)], localTraps, leftCost);
+                TrapperSystem.OnActivated(this, true, [(0, 1), (1, 1), (3, CostOfKillTrapOption)]);
                 acTokenChallenge = new("evilTrapper.challenge", 0, (val, _) => val >= 2 && NebulaGameManager.Instance!.EndState!.Winners.Test(MyPlayer) && !MyPlayer.IsDead);
             }
         }
 
-        void IGameOperator.OnReleased()
-        {
-            if (AmOwner) TrapperSystem.OnInactivated(localTraps, killTraps);
-        }
+        void IGameOperator.OnReleased() => RoleAbilityIdManager.Release(AbilityId, this);
 
         [Local]
-        void OnMeetingStart(MeetingStartEvent ev) => TrapperSystem.OnMeetingStart(localTraps, killTraps);
+        void OnMeetingStart(MeetingStartEvent ev) => TrapperSystem.PublishTraps(AbilityId);
 
         [Local]
         void LocalUpdate(GameUpdateEvent ev)
@@ -373,36 +394,48 @@ public class Trapper : DefinedSingleAbilityRoleTemplate<IUsurpableAbility>, Defi
             if (MeetingHud.Instance.AsBoolFast() || ExileController.Instance.AsBoolFast()) return;
 
             var killButton = NebulaAPI.CurrentGame?.KillButtonLikeHandler.KillButtonLike.FirstOrDefault();
-            
-            if (killButton != null && !(killButton.Cooldown > 0f)) {
-                bool fired = false;
-                killTraps.RemoveAll((killTrap) => {
-                    if (fired) return false;
-                    foreach (var p in NebulaGameManager.Instance!.AllPlayerInfo)
-                    {
-                        if (p.AmOwner) continue;
-                        if (p.IsDead || !MyPlayer.CanKill(p)) continue;
+            if (killButton == null || killButton.Cooldown > 0f) return;
 
-                        if (p.Position.Distance(killTrap.Position) < KillTrapSizeOption * 0.35f)
+            foreach (var killTrap in TrapperSystem.GetActiveTraps(AbilityId, TrapperSystem.KillTrapId).ToArray())
+            {
+                foreach (var p in NebulaGameManager.Instance!.AllPlayerInfo)
+                {
+                    if (p.AmOwner) continue;
+                    if (p.IsDead || !MyPlayer.CanKill(p)) continue;
+
+                    if (p.Position.Distance(killTrap.Position) < KillTrapSizeOption * 0.35f)
+                    {
+                        using (RPCRouter.CreateSection("TrapKill"))
                         {
-                                using (RPCRouter.CreateSection("TrapKill"))
-                                {
-                                    MyPlayer.MurderPlayer(p, PlayerState.Trapped,EventDetail.Trap, KillParameter.RemoteKill);
-                                    NebulaAPI.CurrentGame?.KillButtonLikeHandler.StartCooldown();
-                                    RpcTrapKill.Invoke(killTrap.ObjectId);
-                                    acTokenChallenge!.Value++;
-                                    StatsEvilKillTrap.Progress();
-                                }
-                                fired = true;
-                                return true;
-                            }
+                            MyPlayer.MurderPlayer(p, PlayerState.Trapped, EventDetail.Trap, KillParameter.RemoteKill);
+                            NebulaAPI.CurrentGame?.KillButtonLikeHandler.StartCooldown();
+                            RpcTrapKill.Invoke(killTrap.ObjectId);
+                            acTokenChallenge!.Value++;
+                            StatsEvilKillTrap.Progress();
                         }
-                        return false;
-                    });
+                        return;
+                    }
+                }
             }
         }
 
     }
+
+    static internal readonly RemoteProcess<(int abilityId, int cost)> RpcSyncCost = new(
+        "TrapperSyncCost",
+        (message, _) =>
+        {
+            if (RoleAbilityIdManager.TryGetAbility<ITrapperAbility>(message.abilityId, out var ability)) ability.LeftCost = message.cost;
+        }
+        );
+
+    static internal readonly RemoteProcess<int[]> RpcPublishTraps = new(
+        "PublishTraps",
+        (message, _) =>
+        {
+            foreach (var id in message) NebulaSyncObject.GetObject<Trap>(id)?.Publish();
+        }
+        );
 
     /// <summary>
     /// トラップを置いたことを知らせる。置いた本人だけが送る。

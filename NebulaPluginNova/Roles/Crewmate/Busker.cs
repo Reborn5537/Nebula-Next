@@ -38,12 +38,17 @@ public class Busker : DefinedSingleAbilityRoleTemplate<Busker.Ability>, DefinedR
 
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.Allowed;
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
         yield return new(pseudocideButtonSprite, "role.busker.ability.pseudocide");
         yield return new(reviveButtonSprite, "role.busker.ability.revive");
+    }
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_PSEUDOCIDE%", PlayerState.Pseudocide);
     }
 
     int[]? DefinedAssignable.DefaultAssignableArguments => [0, 0];

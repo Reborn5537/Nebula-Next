@@ -13,7 +13,7 @@ using Virial.Text;
 namespace Nebula.Roles.Modifier;
 
 [NebulaRPCHolder]
-public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModifier
+public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModifier, IAssignableDocument
 {
     private Damned() : base("damned", "DMD", VColor.ImpostorColor, [DamnedActionOption, DamnedMurderMyKillerOption, KillDelayOption,
         new GroupConfiguration("options.role.damned.group.task", [CanBecomeAwareOfOption, TaskProgressOption], GroupConfigurationColor.ImpostorRed)
@@ -31,6 +31,14 @@ public class Damned : DefinedAllocatableModifierTemplate, DefinedAllocatableModi
     static private FloatConfiguration KillDelayOption = NebulaAPI.Configurations.Configuration("options.role.damned.killDelay", (0f, 20f, 2.5f), 0f, FloatConfigurationDecorator.Second);
 
     static public Damned MyRole = new Damned();
+
+    bool IAssignableDocument.HasTips => DamnedMurderMyKillerOption;
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_CURSED%", PlayerState.Cursed);
+    }
+
     RuntimeModifier RuntimeAssignableGenerator<RuntimeModifier>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player);
 
     [NebulaRPCHolder]

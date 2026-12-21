@@ -9,6 +9,10 @@
 "role.lover.doc.avenger" : "相方がキルされると、%AVENGER%になって復讐劇がはじまります。<br>追放等の理由で復讐相手がいない場合はそのまま後を追って自殺します。"
 "role.lover.winCond" : "全生存者が3人以下になった段階で、相方とともに生存していること。%EXTRA%"
 "role.lover.winCond.additional" : "<br>または、相方が勝利しかつ生存していると自身も<var>追加勝利</var>します。"
+"role.lover.extraWin.tips.main" : "相方が<var>生存</var>したまま勝利すると、自身も追加勝利します。"
+"role.lover.extraWin.tips.exceptCrewmate" : "ただし、%END:crewmate%では<var>追加勝利しません</var>。"
+"role.lover.extraWin.tips.jester" : "相方が%ROLE:JESTER%の場合は、相方が死亡していても追加勝利します。"
+"role.lover.extraWin.tips.avengerOnly" : "%END:avenger%で相方が<var>生存</var>したまま勝利した場合に<var>限り</var>、自身も追加勝利します。"
 
 # Options
 

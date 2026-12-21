@@ -10,6 +10,7 @@
 "role.agent.ability.title" : "Inherent Ability [Reliable Agent]"
 "role.agent.ability.main" : "Complete more tasks to lead the crewmates to task victory."
 "role.agent.ability.agent" : "<title>Agent</title>Can be activated when all tasks you had are completed.<br>Do <b>extra tasks</b> that can take over other players' task quotas."
+"role.agent.tips" : "・If another player finishes their tasks before the Agent, the Agent dies. The cause of death in this case is <b>%STATE_LAYOFF%</b>."
 
 # Options
 

@@ -13,6 +13,9 @@
 "role.vanity.ability.title" : "固有能力 "正義の執行？""
 "role.vanity.ability.main" : "シェリフとは異なり、キルに失敗しません。"
 "role.vanity.ability.kill" : "相手の陣営を問わずキルできます。"
+"role.vanity.extraWin.tips.crewmate" : "クルーメイトをキルしていない場合、%END:crewmate%で追加勝利します。"
+"role.vanity.extraWin.tips.killed" : "クルーメイトをキルした場合、%END:crewmate%<var>以外</var>の勝利で追加勝利します。"
+"role.vanity.extraWin.tips.survive" : "追加勝利するには<var>生存</var>している必要があります。"
 
 # Options
 

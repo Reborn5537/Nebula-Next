@@ -12,6 +12,7 @@
 "role.sheriff.ability.kill" : "<title>Kill</title>Attempt to kill. If the target is a crewmate, you <b>misfire</b> and die yourself.<br>%VENT%"
 "role.sheriff.ability.kill.vent" : "<var>Can also kill players in vents.</var>"
 "role.sheriff.ability.seal" : "<title>Ability Seal</title>The kill ability is sealed until a corpse is reported or the report button can use."
+"role.sheriff.tips" : "・If the Sheriff dies from a misfire, the cause of death is <b>%STATE_MISFIRED%</b>."
 
 # Options
 

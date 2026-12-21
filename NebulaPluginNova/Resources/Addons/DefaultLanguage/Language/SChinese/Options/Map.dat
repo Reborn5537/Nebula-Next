@@ -10,6 +10,7 @@
 "options.map.group.footstep" : "其他玩家脚步声设定"
 "options.map.group.teleporter" : "传送宝石相关设定"
 "options.map.group.flip" : "翻转地图相关设定"
+"options.map.group.randomMap" : "随机地图相关设定"
 
 # Options
 
@@ -22,10 +23,13 @@
 "options.map.spawnCandidatesFilter" : "可选出生点位置"
 "options.map.silentVents" : "隐藏阴影中的通风口动画"
 "options.map.silentVents.detail" : "默认设置为开，开启后看不到通风口在阴影中打开和关闭。"
+"options.map.silentDoors" : "隐藏阴影中的门动画"
+"options.map.silentDoors.detail" : "开启后看不到门在阴影中打开和关闭。"
 "options.map.canOpenMapWhileUsingUtility" : "进行任务时可以打开地图"
 "options.map.canOpenMapWhileUsingUtility.detail" : "开启后，即使在使用梯子或移动平台时<br>仍然可以打开地图。" 
 "options.map.numOfTeleporter" : "传送宝石对数"
 "options.map.numOfTeleporter.detail" : "地图上会出现几对能够传送的宝石。<br>玩家可以通过擦亮宝石传送到相对宝石的位置。"
+"options.map.mapObject.teleporter" : "传送宝石"
 "options.map.nonCrewmateCanUseTeleporterImmediately" : "（非船员阵营）瞬间传送"
 "options.map.nonCrewmateCanUseTeleporterImmediately.detail" : "开启后，除船员阵营以外的玩家不需要进行擦亮宝石小游戏进行传送。"
 "options.map.ladderCoolDown" : "梯子使用冷却"
@@ -36,6 +40,8 @@
 "options.map.canHearOthersFootstep" : "可以听到其他玩家脚步声"
 "options.map.othersFootstepRange" : "脚步声传播范围"
 "options.map.hideFarKiller" : "远程击杀不显示凶手"
+"options.map.randomMap" : "随机地图"
+"options.map.randomMap.detail" : "游戏开始时，地图将会随机。"
 
 # Map Customization
 

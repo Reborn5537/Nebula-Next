@@ -26,9 +26,11 @@
 # Status
 
 "state.dissolved" : "溶解"
+"state.dissolved.detail" : "被%ROLE:VIPER%击杀，使尸体被溶解。"
 
 # Stats
 
+"stats.viper.dissolved" : "完全溶解尸体数"
 
 # Titles
 

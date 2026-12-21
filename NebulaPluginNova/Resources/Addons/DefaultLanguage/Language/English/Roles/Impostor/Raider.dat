@@ -11,7 +11,7 @@
 "role.raider.ability.main" : "The axe kills all players it touches before sticking into a wall."
 "role.raider.ability.equip" : "<title>Equip/Unequip</title> Ready or store the axe.<br>The readied axe is visible to others."
 "role.raider.ability.kill" : "<title>Throw</title> The throw button lights up only while the axe is readied. The axe flies in the direction of the mouse cursor.<br>It is recommended to throw using the keyboard shortcut for killing or LeftClick near the center of the screen."
-"role.raider.tips" : "・The hitbox of survivors is near the center of the character.<br> Aim for the stomach."
+"role.raider.tips" : "・The hitbox of survivors is near the center of the character.<br> Aim for the stomach.<br>・The cause of death of players killed by the axe is <b>%STATE_BEATEN%</b>."
 
 # Options
 

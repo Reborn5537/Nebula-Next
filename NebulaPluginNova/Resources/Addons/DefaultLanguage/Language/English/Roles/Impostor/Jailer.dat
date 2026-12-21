@@ -16,6 +16,8 @@
 "role.jailer.ability.iconColor.impostorOnly" : "<title>Mini Map</title>Impostors are displayed in <var>red</var>."
 "role.jailer.ability.main.inherit" : "<br>Additionally, when the Jailer dies, this unique ability is <var>inherited</var> by ally impostors."
 "role.jailer.tips" : "・Regardless of game settings, corpses are counted in the Jailer's admin."
+"button.label.switchMap" : "Switch"
+"ui.action.jailer.switchMap" : "Switches the map display between the admin and your tasks."
 
 "role.jailerModifier.doc" : "Can check admin information at any time."
 "role.jailerModifier.ability.title" : "Inherent Ability [The Unescapable Eye]"

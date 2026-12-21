@@ -29,11 +29,16 @@ public class Agent : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     static public readonly Agent MyRole = new();
     static private readonly GameStatsEntry StatsAgent = NebulaAPI.CreateStatsEntry("stats.agent.agent", GameStatsCategory.Roles, MyRole);
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => SuicideIfSomeoneElseCompletesTasksBeforeAgentOption;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
         yield return new(buttonSprite, "role.agent.ability.agent");
+    }
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_LAYOFF%", PlayerState.Layoff);
     }
 
     static private readonly Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.AgentButton.png", 115f);

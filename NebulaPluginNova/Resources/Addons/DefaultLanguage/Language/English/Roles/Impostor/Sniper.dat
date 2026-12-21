@@ -11,7 +11,7 @@
 "role.sniper.ability.main" : "Can snipe players far away with a sniper rifle.<br>Can also kill players across walls."
 "role.sniper.ability.equip" : "<title>Equip/Unequip</title>Ready or store the sniper rifle.<br>The readied sniper rifle is visible to others."
 "role.sniper.ability.kill" : "<title>Snipe</title>The sniper button lights up only while the sniper rifle is readied. Aim in the direction of the mouse cursor.<br>It is recommended to snipe using the keyboard shortcut for killing or LeftClick near the center of the screen."
-"role.sniper.tips" : "・Survivor hitboxes are near the center of the character.<br>・When firing, players within <var>%SOUND%m</var> around will receive a firing notification. %AIMASSIST%"
+"role.sniper.tips" : "・Survivor hitboxes are near the center of the character.<br>・When firing, players within <var>%SOUND%m</var> around will receive a firing notification. %AIMASSIST%<br>・The cause of death of players killed by sniping is <b>%STATE_SNIPED%</b>."
 "role.sniper.tips.aimAssist" : "<br>・After aiming with the sniper rifle for <var>%DELAY%</var> seconds, a <var>guideline</var> pointing to survivors or corpses will be displayed.<br>　Firing along the line makes it much easier to get kills."
 
 # Options

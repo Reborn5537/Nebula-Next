@@ -87,6 +87,7 @@ public class ShipStatusPatch
                 vent.gameObject.layer = LayerExpansion.GetDefaultLayer();
             }
         }
+        if (GeneralConfigurations.SilentDoorOption) SilentDoors.SetUp(ship);
     }
 }
 

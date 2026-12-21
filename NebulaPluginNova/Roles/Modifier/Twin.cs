@@ -86,9 +86,14 @@ public class Twin : DefinedModifierTemplate, DefinedAllocatableModifier, RoleFil
     }
 
     //独自の勝利条件は持たない
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => false;
     bool IAssignableDocument.HasWinCondition => false;
+
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_SELFSACRIFICE%", PlayerState.SelfSacrifice);
+    }
 
     public class Instance : RuntimeAssignableTemplate, RuntimeModifier
     {

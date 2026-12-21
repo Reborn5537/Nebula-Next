@@ -6,6 +6,7 @@
 # Document
 
 "role.scarletLover.doc" : "A lover deceived by the Scarlet.<br>You have no way of knowing if you are the favorite or the keep."
+"role.scarletLover.extraWin.tips" : "When %END:scarlet% occurs, the favorite of %ROLE:SCARLET% also wins additionally if %ROLE:SCARLET% is alive and among the winners."
 
 # Options
 

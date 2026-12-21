@@ -26,7 +26,7 @@ internal class Opportunist : DefinedRoleTemplate, HasCitation, DefinedRole
 
     private Opportunist() : base("opportunist", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfTasksOption, StayingDurationOption, VentConfiguration, CanFixLightOption, CanFixCommsOption])
     {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true);
     }
 
     Citation? HasCitation.Citation => Citations.TheOtherRolesGM;

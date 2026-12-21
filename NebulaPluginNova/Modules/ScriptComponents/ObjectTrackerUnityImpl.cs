@@ -72,6 +72,25 @@ public static class ObjectTrackers
     {
         return new ObjectTrackerUnityImpl<Vent, Vent>(tracker.VanillaPlayer, distance ?? AmongUsLLImpl.Instance.VanillaKillDistance, () => AmongUsLLImpl.ShipStatusInstance.AllVents, predicate, _ => true, v => v, v => [v.transform.GetPositionFast()], v => v.myRend, color, ignoreColliders).Register(lifespan);
     }
+
+    public static ObjectTracker<Console> ForConsoles(ILifespan? lifespan, GamePlayer tracker, Predicate<Console> predicate, UnityEngine.Color color)
+    {
+        var player = tracker.VanillaPlayer;
+        var allConsoles = AmongUsLLImpl.ShipStatusInstance.AllConsoles;
+        float maxDistance = allConsoles.Length > 0 ? allConsoles.Max(c => c.UsableDistance) : 1f;
+        return new ObjectTrackerUnityImpl<Console, Console>(player, maxDistance, () => AmongUsLLImpl.ShipStatusInstance.AllConsoles, predicate, c => CanReachConsole(player, c), c => c, c => [c.transform.position], c => c.Image, color, true).Register(lifespan);
+    }
+
+    private static bool CanReachConsole(PlayerControl player, Console console)
+    {
+        var truePos = player.GetTruePosition();
+        Vector2 pos = console.transform.position;
+        if (Vector2.Distance(truePos, pos) > console.UsableDistance) return false;
+        if (console.onlyFromBelow && truePos.y >= pos.y) return false;
+        if (console.onlySameRoom && !console.InRoom(truePos)) return false;
+        if (console.checkWalls && PhysicsHelpers.AnythingBetween(truePos, pos, Constants.ShadowMask, false)) return false;
+        return true;
+    }
 }
 
 

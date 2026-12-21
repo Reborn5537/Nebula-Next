@@ -39,6 +39,11 @@ public class Stirrer : DefinedSingleAbilityRoleTemplate<Stirrer.Ability>, Define
         yield return new(sabotageButtonImage, "role.stirrer.ability.fakeSabo");
     }
 
+    IEnumerable<AssignableDocumentReplacement> IAssignableDocument.GetDocumentReplacements()
+    {
+        yield return IAssignableDocument.GetDeathCause("%STATE_DERANGED%", PlayerState.Deranged);
+    }
+
     MultipleAssignmentType DefinedRole.MultipleAssignment => MultipleAssignmentType.Allowed;
 
     static private Image stirButtonImage = SpriteLoader.FromResource("Nebula.Resources.Buttons.StirButton.png", 115f);

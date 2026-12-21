@@ -147,7 +147,7 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.DancerPhase;
 
     private Dancer() : base("dancer", MyTeam.Color, RoleCategory.NeutralRole, MyTeam, [NumOfSuccessfulForecastToWinOption, DanceCoolDownOption, DanceDurationOption, DanceRangeOption, ForecastDurationOption, FinalDanceOption, ShowDeahNotificationOption, ForecastedFollowingSuicideOption, VentConfiguration]/*, optionHolderPredicate: () => false*/) {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true);
         ConfigurationHolder?.AddTags(ConfigurationTags.TagFunny);
     }
     
@@ -181,6 +181,7 @@ public class Dancer : DefinedRoleTemplate, DefinedRole, IAssignableDocument
     {
         yield return new("%NUM%", NumOfSuccessfulForecastToWinOption.GetValue().ToString());
         yield return new("%ADD%", FinalDanceOption ? Language.Translate("role.dancer.winCond.main.lastDance") : "");
+        yield return IAssignableDocument.GetDeathCause("%STATE_FRENZIED%", PlayerState.Frenzied);
     }
 
     static private Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.DanceButton.png", 100f);

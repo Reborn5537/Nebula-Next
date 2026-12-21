@@ -31,8 +31,17 @@ internal class Vanity : DefinedRoleTemplate, DefinedRole, IAssignableDocument
         new GroupConfiguration("options.role.vanity.group.task", [BecomeAwareOfWhenKillCrewmateOption, CanBecomeAwareOfOption, TaskProgressOption], GroupConfigurationColor.ToDarkenColor(MyTeam.Color.ToUnityColor()))
         ])
     {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase);
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true, true);
+        Language.Register("role.vanity.extraWin.tips", GetExtraWinTips);
         ConfigurationHolder?.ScheduleAddRelated(() => [Sheriff.MyRole.ConfigurationHolder!]);
+    }
+
+    static private string GetExtraWinTips()
+    {
+        string text = Language.Translate("role.vanity.extraWin.tips.crewmate");
+        if (!IndependentTeamOption) text += "<br>" + Language.Translate("role.vanity.extraWin.tips.killed");
+        if (!CanExtraWinEvenIfVanityDied) text += "<br>" + Language.Translate("role.vanity.extraWin.tips.survive");
+        return text;
     }
 
 

@@ -35,6 +35,7 @@ public class DynamicPalette
 
     //バニラカラー(他Mod連携表示用の控え)
     public static VColor[] VanillaColorsPalette;
+    public static VColor[] VanillaShadowColorsPalette;
     public static VColor VanillaVisorColor;
 
     static IEnumerator Preprocess(NebulaPreprocessor preprocessor)
@@ -48,6 +49,7 @@ public class DynamicPalette
         for (int i = 0; i < SavedColor.Length; i++) SavedColor[i] = (new("savedColor" + i), new("savedColor" + i + ".visor"));
 
         VanillaColorsPalette = Palette.PlayerColors.Select(c => (VColor)(Color)c).ToArray();
+        VanillaShadowColorsPalette = Palette.ShadowColors.Select(c => (VColor)(Color)c).ToArray();
         VanillaVisorColor = new VColor(Palette.VisorColor);
 
         List<RestorableColor> vanillaCatalogue = [];

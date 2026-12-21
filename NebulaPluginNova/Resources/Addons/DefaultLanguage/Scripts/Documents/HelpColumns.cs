@@ -56,6 +56,13 @@ internal static class HelpColumns
         return RichTextTag.Replace(rawText, " ");
     }
 
+    static private string ToDisplayText(string rawText)
+    {
+        rawText = RoleTag.Replace(rawText, m => NebulaAPI.Assignables.AllAssignables.FirstOrDefault(a => string.Equals(a.InternalName, m.Groups[1].Value, StringComparison.OrdinalIgnoreCase))?.DisplayColoredName ?? m.Value);
+        rawText = EndTag.Replace(rawText, m => NebulaAPI.KnowledgeBase.GameEnds.FirstOrDefault(e => string.Equals(e.ImmutableId, m.Groups[1].Value, StringComparison.OrdinalIgnoreCase)) is { } end ? end.DisplayText.GetString().Replace("%EXTRA%", "").Color(end.Color) : m.Value);
+        return rawText.Replace("<var>", "<b><color=#00ffffff>").Replace("</var>", "</color></b>");
+    }
+
     static private ColumnBlock Block(Func<GUIWidget> widget) => new(widget);
     static private ColumnBlock SearchableBlock(Func<GUIWidget> widget, string rawText) => new(widget, ToSearchText(rawText));
 
@@ -72,11 +79,19 @@ internal static class HelpColumns
     }
     static private ColumnBlock Margin(float margin = 0.15f) => Block(() => NebulaAPI.GUI.VerticalMargin(margin));
     static private ColumnBlock GroupLabel(string key, Color color) => Block(() => NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.DocumentBold), NebulaAPI.Language.Translate(key).Color(color)));
-    static private ColumnBlock Frame(string text, Color frameColor) => SearchableBlock(() => NebulaAPI.GUI.BorderFrame(GUIAlignment.Left, NebulaAPI.GUI.VerticalHolder(GUIAlignment.Left, [LinkedParagraph(text)], 6.2f), frameColor), text);
+    static private ColumnBlock Frame(string text, Color frameColor, Func<Virial.Assignable.DefinedAssignable, GUIWidget?>? roleOverlay = null) => SearchableBlock(() => NebulaAPI.GUI.BorderFrame(GUIAlignment.Left, NebulaAPI.GUI.VerticalHolder(GUIAlignment.Left, [
+        roleOverlay != null ? NebulaAPI.GUI.LinkedText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.DocumentStandard), text, roleOverlay) : LinkedParagraph(text)], 6.2f), frameColor), text);
     static private ColumnBlock Row(float firstWidth, string first, string second) => SearchableBlock(() => NebulaAPI.GUI.HorizontalHolder(GUIAlignment.Left, [
         NebulaAPI.GUI.VerticalHolder(GUIAlignment.Left, [NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.DocumentBold), first)], firstWidth),
         LinkedParagraph(second)
         ]), first + " " + second);
+
+    static private GUIWidget ExtraWinOverlay(ExtraWinPhaseEntry entry) => NebulaAPI.GUI.VerticalHolder(GUIAlignment.Left, [
+        NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.OverlayTitle), NebulaAPI.Language.Translate("help.column.winJudgeOrder.extraWin.title").Replace("%ROLE%", entry.Assignable.DisplayColoredName)),
+        NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.OverlayContent), ToDisplayText(entry.Detail!.GetString())),
+        entry.DetailDependsOnSettings ? NebulaAPI.GUI.VerticalMargin(0.05f) : null,
+        entry.DetailDependsOnSettings ? NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.OverlayContent), ("<size=80%>" + NebulaAPI.Language.Translate("help.column.winJudgeOrder.extraWin.settingDependent") + "</size>").Color(new Color(0.6f, 0.6f, 0.6f))) : null,
+        ]);
 
     static private IEnumerable<ColumnBlock> WinPriorityContents()
     {
@@ -86,13 +101,16 @@ internal static class HelpColumns
         yield return Paragraph("help.column.winPriority.list.detail");
         yield return Margin(0.08f);
         string separator = NebulaAPI.Language.Translate("help.column.separator");
-        var groups = NebulaAPI.KnowledgeBase.GameEnds.Where(e => e.AllowWin && e.Priority < 128).GroupBy(e => e.Priority).OrderByDescending(g => g.Key).ToArray();
+        string specialFormat = NebulaAPI.Language.Translate("help.column.winPriority.special");
+        var groups = NebulaAPI.KnowledgeBase.GameEnds.Where(e => e.AllowWin && e.Priority < 128).Select(e => (priority: e.Priority, text: "%END:" + e.ImmutableId + "%"))
+            .Concat(NebulaAPI.KnowledgeBase.SpecialGameEnds.Where(s => s.GameEnd.AllowWin && s.Priority < 128).Select(s => (priority: s.Priority, text: specialFormat.Replace("%END%", "%END:" + s.GameEnd.ImmutableId + "%"))))
+            .GroupBy(e => e.priority).OrderByDescending(g => g.Key).ToArray();
         for (int i = 0; i < groups.Length; i++)
         {
             if (i == 0) yield return GroupLabel("help.column.winPriority.highest", new(0.55f, 0.9f, 0.55f));
             float t = groups.Length > 1 ? (float)i / (groups.Length - 1) : 0f;
             Color frameColor = new(0.85f + 0.15f * t, 1f - 0.15f * t, 0.85f);
-            yield return Frame(string.Join(separator, groups[i].Select(e => "%END:" + e.ImmutableId + "%")), frameColor);
+            yield return Frame(string.Join(separator, groups[i].Select(e => e.text)), frameColor);
             if (i == groups.Length - 1 && i > 0) yield return GroupLabel("help.column.winPriority.lowest", new(0.95f, 0.55f, 0.55f));
             yield return Margin(0.06f);
         }
@@ -121,7 +139,9 @@ internal static class HelpColumns
                 {
                     string phaseLabel = NebulaAPI.Language.Translate("help.column.winJudgeOrder.extraPhase").Replace("%NUM%", (p + 1).ToString());
                     yield return Block(() => NebulaAPI.GUI.RawText(GUIAlignment.Left, NebulaAPI.GUI.GetAttribute(AttributeAsset.DocumentBold), phaseLabel));
-                    yield return Frame(string.Join(separator, phases[p].Select(e => "%ROLE:" + e.Assignable.InternalName + "%")), new(0.85f, 0.85f, 0.85f));
+                    var entries = phases[p].ToArray();
+                    yield return Frame(string.Join(separator, entries.Select(e => "%ROLE:" + e.Assignable.InternalName + "%")), new(0.85f, 0.85f, 0.85f),
+                        assignable => entries.FirstOrDefault(e => e.Assignable == assignable && e.Detail != null) is { } entry ? ExtraWinOverlay(entry) : null);
                     yield return Margin(0.06f);
                 }
             }

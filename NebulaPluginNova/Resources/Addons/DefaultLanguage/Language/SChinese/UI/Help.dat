@@ -34,3 +34,41 @@
 "help.rolePreview.inner.tyrant.100" : "职业暴君化100%出现"
 "help.rolePreview.inner.tyrant.random" : "职业暴君化概率出现"
 "help.rolePreview.winCond" : "胜利条件"
+
+# Columns
+ 
+"help.column.category" : "实用项"
+"help.column.separator" : "、"
+"help.column.colon" : "："
+ 
+"help.column.winPriority.title" : "胜利优先级"
+"help.column.winPriority.intro" : "当出现多个满足胜利条件的情况时，只有<b>胜利优先级</b>最高的才能获胜。<br>在帮助界面的<b>分配详情</b>标签页中，会显示当前分配池中可能发生的胜利，胜利优先级从低到高的顺序显示。"
+"help.column.winPriority.list" : "胜利优先级一览"
+"help.column.winPriority.list.detail" : "从下到上依次被赐予更高的优先级。"
+"help.column.winPriority.highest" : "优先级最高"
+"help.column.winPriority.lowest" : "优先级最低"
+"help.column.winPriority.takeover" : "窃取胜利"
+"help.column.winPriority.takeover.detail" : "%ROLE:AVENGER%、%ROLE:SCARLET%、%ROLE:SPECTRE%、%ROLE:TRILEMMA%等属于<b>窃取胜利</b>。<br>在胜利发生时，胜利玩家判定结束后，如果满足条件，就会<b>窃取胜利</b>。<br>如果窃取胜利的优先级低于原胜利的优先级，则不会窃取。"
+"help.column.winPriority.extraExile" : "存在追加放逐时的胜利判定"
+"help.column.winPriority.extraExile.detail" : "会议结束时，会在放逐者与追加放逐者全部死亡后再判定胜负。"
+ 
+"help.column.winJudgeOrder.title" : "胜利判定顺序"
+"help.column.winJudgeOrder.intro" : "触发游戏结束结算时，胜者按以下顺序决定。"
+"help.column.winJudgeOrder.step1" : "1. 胜利成立"
+"help.column.winJudgeOrder.step1.detail" : "当任意胜利条件被满足时，会从中选择胜利优先级最高的胜利。"
+"help.column.winJudgeOrder.step2" : "2. 胜者判定"
+"help.column.winJudgeOrder.step2.detail" : "针对每名玩家，根据阵营或职业的胜利条件，判定该玩家是否属于已成立胜利的胜者。"
+"help.column.winJudgeOrder.step3" : "3. 胜利封锁"
+"help.column.winJudgeOrder.step3.detail" : "部分职业或附加能力会封锁胜者的胜利。<br>例如%ROLE:SCARLET%的本命在%ROLE:SCARLET%死亡时、%ROLE:EXTRAMISSION%未达成条件时，胜利会被封锁。"
+"help.column.winJudgeOrder.step4" : "4. 追加胜利"
+"help.column.winJudgeOrder.step4.detail" : "分阶段判定追加胜利。在前阶段加入胜者的玩家，在后续阶段的判定中会被视为胜者。"
+"help.column.winJudgeOrder.step5" : "5. 窃取胜利"
+"help.column.winJudgeOrder.step5.detail" : "胜者与败者确定后，%ROLE:AVENGER%或%ROLE:SPECTRE%等拥有窃取胜利的职业会基于该结果尝试窃取胜利。<br>若发生窃取胜利，则针对窃取胜利重新执行2~4的判定。"
+"help.column.winJudgeOrder.extraPhase" : "第%NUM%阶段"
+ 
+"help.column.deathCause.title" : "死因描述"
+"help.column.deathCause.intro" : "死因与其触发原因的描述。"
+ 
+"help.column.mapObject.title" : "物体出现位置"
+"help.column.mapObject.intro" : "选择地图与物体后，会显示该物体可能出现的位置。"
+"help.column.mapObject.none" : "该地图中没有可能出现的位置。"

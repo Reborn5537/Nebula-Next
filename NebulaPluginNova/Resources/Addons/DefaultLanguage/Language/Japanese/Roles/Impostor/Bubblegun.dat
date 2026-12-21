@@ -15,6 +15,7 @@
 "role.bubblegun.ability.sec.just" : "と同じ"
 "role.bubblegun.ability.equip" : "<title>装備</title>バブルガンを構えます。<br>構えているバブルガンは他プレイヤーからも視認できます。"
 "role.bubblegun.ability.kill" : "<title>バブル</title>バブルを撃ち出します。撃ち出す向きはマウスカーソルで調整できます。<br>バブルを撃ち出すとバブルガンをしまいます。"
+"role.bubblegun.tips" : "・バブルに捕らえられて死亡したプレイヤーの死因は<b>%STATE_BUBBLED%</b>になります。"
 
 # Options
 

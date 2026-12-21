@@ -1,0 +1,121 @@
+using Il2CppInterop.Runtime.Injection;
+using Nebula.Modules.GUIWidget.Presentations;
+using Virial.Compat;
+using Virial.Media;
+using Virial.Media.Presentations;
+
+namespace Nebula.Modules.GUIWidget;
+
+internal class PresentationPlayer : MonoBehaviour
+{
+    static PresentationPlayer() => ClassInjector.RegisterTypeInIl2Cpp<PresentationPlayer>();
+
+    public Presentation Presentation = null!;
+    public float Speed = 1f;
+    private PresentationElementInstance[] instances = [];
+    private float time = 0f;
+
+    public void SetUp(Presentation presentation, PresentationElementInstance[] instances, float speed)
+    {
+        Presentation = presentation;
+        this.instances = instances;
+        Speed = speed;
+        ApplyAll();
+    }
+
+    public void Restart()
+    {
+        time = 0f;
+        ApplyAll();
+    }
+
+    private void ApplyAll()
+    {
+        float t = Mathn.Min(time, Presentation.ActualDuration);
+        //追従する要素は、追従先の位置が決まってから配置する。
+        for (int i = 0; i < instances.Length; i++) if (instances[i].AnchorInstance == null) instances[i].Apply(t, -0.01f * i);
+        for (int i = 0; i < instances.Length; i++) if (instances[i].AnchorInstance != null) instances[i].Apply(t, -0.01f * i);
+    }
+
+    void Update()
+    {
+        if (Presentation == null) return;
+
+        time += Time.deltaTime * Speed;
+        if (Presentation.Loop)
+        {
+            float total = Presentation.ActualDuration + Presentation.LoopInterval;
+            if (total > 0f && time >= total) time %= total;
+        }
+        ApplyAll();
+    }
+}
+
+public class GUIPresentationView : AbstractGUIWidget
+{
+    static private readonly ResourceExpandableSpriteLoader FrameSprite = new("Nebula.Resources.HelpGroupFrame.png", 200f, 16, 16);
+
+    public Virial.Compat.Vector2 Size { get; }
+    public Presentation Presentation { get; }
+    public float Speed { get; init; } = 1f;
+    public bool WithFrame { get; init; } = true;
+    public static readonly Virial.Color DefaultFrameColor = new(0.6f, 0.6f, 0.6f);
+    public static readonly Virial.Color DefaultBackgroundColor = new(0f, 0f, 0f, 0.35f);
+    public Virial.Color FrameColor { get; init; } = DefaultFrameColor;
+    public Virial.Color BackgroundColor { get; init; } = DefaultBackgroundColor;
+
+    /// <summary>
+    /// trueの場合、クリックすると最初から再生し直します。
+    /// </summary>
+    public bool ClickToRestart { get; init; } = true;
+
+    public bool IsMasked { get; init; } = true;
+
+    public GUIPresentationView(GUIAlignment alignment, Virial.Compat.Vector2 size, Presentation presentation) : base(alignment)
+    {
+        Size = size;
+        Presentation = presentation;
+    }
+
+    internal override GameObject? Instantiate(Size size, out Size actualSize)
+    {
+        var view = UnityHelper.CreateObject("PresentationView", null, UnityEngine.Vector3.zero, LayerExpansion.GetUILayer());
+
+        var back = PresentationHelpers.CreateRenderer("Background", view.transform, PresentationHelpers.WhiteSprite, IsMasked, 0.06f);
+        back.transform.localScale = new(Size.x, Size.y, 1f);
+        back.color = BackgroundColor.ToUnityColor();
+
+        if (WithFrame)
+        {
+            var frame = PresentationHelpers.CreateRenderer("Frame", view.transform, FrameSprite.GetSprite(), IsMasked, 0.05f);
+            frame.drawMode = SpriteDrawMode.Sliced;
+            frame.tileMode = SpriteTileMode.Continuous;
+            frame.size = new(Size.x, Size.y);
+            frame.color = FrameColor.ToUnityColor();
+        }
+
+        var canvas = UnityHelper.CreateObject("Canvas", view.transform, new(0f, 0f, -0.05f), LayerExpansion.GetUILayer());
+        float scale = Mathn.Min(Size.x / Presentation.CanvasSize.x, Size.y / Presentation.CanvasSize.y);
+        canvas.transform.localScale = new(scale, scale, 1f);
+
+        Presentation.Resolve();
+        var instances = Presentation.Elements.Select(e => PresentationRenderer.Instantiate(e, canvas.transform, IsMasked)).ToArray();
+        var instanceMap = instances.ToDictionary(i => i.Element);
+        foreach (var instance in instances)
+            if (instance.Element.AnchorTarget != null && instanceMap.TryGetValue(instance.Element.AnchorTarget, out var target)) instance.AnchorInstance = target;
+        var player = view.AddComponent<PresentationPlayer>();
+        player.SetUp(Presentation, instances, Speed);
+
+        if (ClickToRestart)
+        {
+            var button = back.gameObject.SetUpButton(false);
+            var collider = back.gameObject.AddComponent<BoxCollider2D>();
+            collider.size = new(1f, 1f);
+            collider.isTrigger = true;
+            button.OnClick.AddListener(() => player.Restart());
+        }
+
+        actualSize = new(Size.x, Size.y);
+        return view;
+    }
+}

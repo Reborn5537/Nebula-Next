@@ -141,6 +141,12 @@ public static class Mathn
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static public float Cos(float v) => MathF.Cos(v);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static public float Tan(float v) => MathF.Tan(v);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static public float Acos(float v) => MathF.Acos(v);
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static public float Exp(float v) => MathF.Exp(v);
 

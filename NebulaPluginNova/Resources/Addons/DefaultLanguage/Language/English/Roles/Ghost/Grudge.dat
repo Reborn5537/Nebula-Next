@@ -7,6 +7,7 @@
 # Document
 
 "role.grudge.doc" : "Get an extra victory by standing beside survivors."
+"role.grudge.extraWin.tips" : "If you keep lingering near survivors for a certain amount of time, you win additionally no matter which win ends the game."
 
 # Options
 

@@ -11,7 +11,7 @@
 "role.destroyer.ability.title" : "Inherent Ability [Destruction Kill]"
 "role.destroyer.ability.main" : "Instead of normal kills, the Destroyer can perform <b>destruction kills</b> to crush players.<br>Destruction kills take a little time but do not leave a corpse on the spot."
 "role.destroyer.ability.leftEvidence" : "<title>Blood Evidence</title>A <var>blood evidence</var> of the player's color remains at the kill site.<br>Blood evidences cannot be reported but are one of the important reasoning materials."
-"role.destroyer.tips" : "・You cannot kill if there is not enough space on either side of the target.<br> Be careful in narrow places.<br>・The sound of crushing leaks to the surroundings while crushing.%REPORT%"
+"role.destroyer.tips" : "・You cannot kill if there is not enough space on either side of the target.<br> Be careful in narrow places.<br>・The sound of crushing leaks to the surroundings while crushing.%REPORT%<br>・The cause of death of players killed by Crush Kill is <b>%STATE_CRUSHED%</b>."
 "role.destroyer.tips.report" : "<br>・The kill site can be reported while destroying."
 
 # Options

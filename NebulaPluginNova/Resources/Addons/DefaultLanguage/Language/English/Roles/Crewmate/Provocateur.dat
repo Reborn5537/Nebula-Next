@@ -10,6 +10,7 @@
 "role.provocateur.ability.title" : "Inherent Ability [Counter-kill]"
 "role.provocateur.ability.main" : "Takes other players down with them when dying.<br>Additionally, when exiled in a meeting, randomly selects <b>one</b> player from those who voted for you to take down with them."
 "role.provocateur.ability.embroil" : "<title>Embroil</title>If killed while the ability is active, takes the killer down with them."
+"role.provocateur.tips" : "・The cause of death of players dragged down by Embroil or upon exile is <b>%STATE_EMBROILED%</b>."
 
 # Options
 

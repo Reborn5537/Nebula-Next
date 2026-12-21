@@ -6,6 +6,7 @@
 # Document
 
 "role.scarletLover.doc" : "スカーレットに誑かされた恋人です。<br>自身が本命なのか、キープなのか知る由はありません。"
+"role.scarletLover.extraWin.tips" : "本命ならば、%END:scarlet%のとき追加勝利します。"
 
 # Options
 

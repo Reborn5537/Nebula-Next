@@ -18,7 +18,17 @@ public class Obsessional : DefinedAllocatableModifierTemplate, DefinedAllocatabl
     internal const ExtraWinCheckPhase ExtraWinPhase = ExtraWinCheckPhase.ObsessionPhase;
 
     private Obsessional():base("obsessional", "OBS", new(177, 102, 156), [CanWinEvenIfObsessionalDieOption,CanWinEvenIfObsessionalTargetDieOption, ObsessionalSuicideWhenObsessionalTargetDieOption, ImpostorObsessionalObsessesOverOption]) {
-        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase); }
+        NebulaAPI.KnowledgeBase.RegisterExtraWinPhase(this, ExtraWinPhase, true, true);
+        Language.Register("role.obsessional.extraWin.tips", GetExtraWinTips);
+    }
+
+    static private string GetExtraWinTips()
+    {
+        string text = Language.Translate("role.obsessional.extraWin.tips.main");
+        if (!CanWinEvenIfObsessionalDieOption) text += "<br>" + Language.Translate("role.obsessional.extraWin.tips.selfAlive");
+        if (!CanWinEvenIfObsessionalTargetDieOption) text += "<br>" + Language.Translate("role.obsessional.extraWin.tips.targetAlive");
+        return text;
+    }
 
     static private BoolConfiguration CanWinEvenIfObsessionalTargetDieOption = NebulaAPI.Configurations.Configuration("options.role.obsessional.canWinEvenIfObsessionalTargetDie", false);
     static private BoolConfiguration CanWinEvenIfObsessionalDieOption = NebulaAPI.Configurations.Configuration("options.role.obsessional.canWinEvenIfObsessionalDie", true);

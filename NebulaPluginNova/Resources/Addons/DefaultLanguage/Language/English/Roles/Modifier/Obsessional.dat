@@ -12,6 +12,9 @@
 "role.obsessional.winCond.canWinEvenIfTargetDie" : "%SELF% if your obsession target wins, you also get an extra win together.<br>Your original role's victory condition is <b><color=#ff0000ff>lost</color></b>."
 "role.obsessional.winCond.cannotWinIfTargetDie" : "%SELF% if your obsession target wins <var>while alive</var>, you also get an extra win together.<br>Your original role's victory condition is <b><color=#ff0000ff>lost</color></b>."
 "role.obsessional.winCond.cannotWinIfSelfDie" : "You must be <var>alive</var>, and"
+"role.obsessional.extraWin.tips.main" : "If your obsession target wins, you also win additionally."
+"role.obsessional.extraWin.tips.selfAlive" : "However, you must be <var>alive</var>."
+"role.obsessional.extraWin.tips.targetAlive" : "However, your obsession target must be <var>alive</var>."
 
 # Options
 

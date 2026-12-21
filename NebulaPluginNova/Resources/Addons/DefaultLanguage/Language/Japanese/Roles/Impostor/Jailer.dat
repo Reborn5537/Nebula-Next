@@ -16,6 +16,8 @@
 "role.jailer.ability.iconColor.impostorOnly" : "<title>ミニマップ</title>インポスターは<var>赤色</var>で表示されます。"
 "role.jailer.ability.main.inherit" : "<br>また、ジェイラーが死亡したとき、この固有能力は仲間のインポスターに<var>継承されます</var>。"
 "role.jailer.tips" : "・ゲームの設定にかかわらず、ジェイラーのアドミンでは死体が計上されます。"
+"button.label.switchMap" : "表示切替"
+"ui.action.jailer.switchMap" : "マップの表示をアドミンとタスクで切り替えます。"
 
 "role.jailerModifier.doc" : "いつでもアドミン情報を確認できます。"
 "role.jailerModifier.ability.title" : "固有能力 "獄卒の逃れられぬ目""

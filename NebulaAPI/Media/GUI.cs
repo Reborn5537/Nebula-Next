@@ -383,6 +383,17 @@ public interface GUI
     GUIWidget LinkedText(GUIAlignment alignment, TextAttribute attribute, string rawText);
 
     /// <summary>
+    /// 役職へのリンクを含められるテキストです。
+    /// 役職にカーソルを合わせたときに表示するオーバーレイを指定できます。
+    /// </summary>
+    /// <param name="alignment">ウィジェットのアラインメント</param>
+    /// <param name="attribute">テキストの属性</param>
+    /// <param name="rawText">表示するテキスト</param>
+    /// <param name="roleOverlay">役職にカーソルを合わせたときに表示するオーバーレイ。nullを返すと役職の概要を表示します。</param>
+    /// <returns>生成されたウィジェット定義</returns>
+    GUIWidget LinkedText(GUIAlignment alignment, TextAttribute attribute, string rawText, Func<DefinedAssignable, GUIWidget?> roleOverlay);
+
+    /// <summary>
     /// マップの画像です。マップ上の指定の位置にウィジェットを配置できます。
     /// </summary>
     /// <param name="alignment">ウィジェットのアラインメント</param>
@@ -391,6 +402,22 @@ public interface GUI
     /// <param name="contents">配置するウィジェットと、そのマップ上の位置</param>
     /// <returns>生成されたウィジェット定義</returns>
     GUIWidget MapImage(GUIAlignment alignment, byte mapId, float width, IEnumerable<(GUIWidget widget, Virial.Compat.Vector2 position)> contents);
+
+    /// <summary>
+    /// プレゼンテーションを再生するウィジェットです。
+    /// キャンバスは縦横比を保ったまま、指定の大きさの枠に収まるように拡大縮小されます。
+    /// </summary>
+    /// <param name="alignment">ウィジェットのアラインメント</param>
+    /// <param name="size">ウィジェットの大きさ</param>
+    /// <param name="presentation">再生するプレゼンテーション</param>
+    /// <param name="isMasked">trueの場合、スクロール画面などのマスクの内側にだけ表示します。マスクの無い場所に置く場合はfalseにしてください。</param>
+    /// <param name="withFrame">枠を表示する場合はtrue</param>
+    /// <param name="clickToRestart">trueの場合、クリックすると最初から再生し直します。</param>
+    /// <param name="speed">再生速度の倍率</param>
+    /// <param name="frameColor">枠の色。nullの場合は既定の色になります。</param>
+    /// <param name="backgroundColor">背景の色。nullの場合は既定の色になります。</param>
+    /// <returns>生成されたウィジェット定義</returns>
+    GUIWidget PresentationView(GUIAlignment alignment, Virial.Compat.Vector2 size, Virial.Media.Presentations.Presentation presentation, bool isMasked = true, bool withFrame = true, bool clickToRestart = true, float speed = 1f, Virial.Color? frameColor = null, Virial.Color? backgroundColor = null);
 
     /// <summary>
     /// 余白を表すウィジェットです。

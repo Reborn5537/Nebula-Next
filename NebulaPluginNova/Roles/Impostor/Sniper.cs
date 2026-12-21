@@ -51,7 +51,7 @@ public class Sniper : DefinedSingleAbilityRoleTemplate<Sniper.Ability>, HasCitat
     static private GameStatsEntry StatsShot = NebulaAPI.CreateStatsEntry("stats.sniper.shot", GameStatsCategory.Roles, MyRole, null, 10);
     static private GameStatsEntry StatsMisshot = NebulaAPI.CreateStatsEntry("stats.sniper.misshot", GameStatsCategory.Roles, MyRole, null, 9);
 
-    bool IAssignableDocument.HasTips => false;
+    bool IAssignableDocument.HasTips => true;
     bool IAssignableDocument.HasAbility => true;
     IEnumerable<AssignableDocumentImage> IAssignableDocument.GetDocumentImages()
     {
@@ -64,6 +64,7 @@ public class Sniper : DefinedSingleAbilityRoleTemplate<Sniper.Ability>, HasCitat
         yield return new("%AIMASSIST%", AimAssistOption ? Language.Translate("role.sniper.tips.aimAssist") : "");
         yield return new("%DELAY%", DelayInAimAssistOption.GetValue().DecimalToString("1"));
         yield return new("%SOUND%", ShotNoticeRangeOption.GetValue().DecimalToString("1"));
+        yield return IAssignableDocument.GetDeathCause("%STATE_SNIPED%", PlayerState.Sniped);
     }
 
     [NebulaRPCHolder]

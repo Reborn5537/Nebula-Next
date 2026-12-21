@@ -11,7 +11,7 @@
 "role.gimlet.ability.title" : "Inherent Ability [Drill Fierce Charge]"
 "role.gimlet.ability.main" : ""
 "role.gimlet.ability.drill" : "<title>Drill</title>Transform into a drill and rush. Rush in the direction of the mouse cursor.<br>Colliding with a wall ends the rush and returns you to your original form."
-"role.gimlet.tips" : "・Touching a wall at a shallow angle allows you to continue rushing while scraping against the wall."
+"role.gimlet.tips" : "・Touching a wall at a shallow angle allows you to continue rushing while scraping against the wall.<br>・The cause of death of players killed by the drill is <b>%STATE_DRILL%</b>."
 
 # Options
 

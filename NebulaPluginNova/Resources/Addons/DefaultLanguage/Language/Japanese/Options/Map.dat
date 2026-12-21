@@ -23,6 +23,8 @@
 "options.map.spawnCandidatesFilter" : "スポーン候補地フィルター"
 "options.map.silentVents" : "視界外のベント開閉不可視"
 "options.map.silentVents.detail" : "オンに設定することで視界外のベントの開閉が見えなくなります。"
+"options.map.silentDoors" : "視界外のドア開閉不可視"
+"options.map.silentDoors.detail" : "オンに設定することで視界外のドアの開閉が見えなくなります。"
 "options.map.canOpenMapWhileUsingUtility" : "移動ツール使用中のマップ開閉"
 "options.map.canOpenMapWhileUsingUtility.detail" : "オンにすると、はしごや昇降機の使用中やベント潜伏中でも<br>マップが開けるようになります。" 
 "options.map.numOfTeleporter" : "テレポーターのペア数"

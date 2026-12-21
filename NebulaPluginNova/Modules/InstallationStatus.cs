@@ -79,6 +79,7 @@ public class InstallationStatusSharing
         yield return new(Language.Translate("installationStatus.nos"), host.NoSVersion, local.NoSVersion, host.Epoch != local.Epoch || host.Build != local.Build);
 
         string notInstalled = Language.Translate("installationStatus.notInstalled");
+        string scriptNotLoaded = Language.Translate("installationStatus.scriptNotLoaded");
         var hostAddons = host.Addons.ToDictionary(a => a.Id);
         var localAddons = local.Addons.ToDictionary(a => a.Id);
         var addonRows = hostAddons.Keys.Union(localAddons.Keys).Select(id =>
@@ -86,9 +87,10 @@ public class InstallationStatusSharing
             hostAddons.TryGetValue(id, out var h);
             localAddons.TryGetValue(id, out var l);
             bool needHandshake = (h?.NeedHandshake ?? false) || (l?.NeedHandshake ?? false);
-            bool mismatched = needHandshake && (h == null || l == null || h.Hash != l.Hash);
+            bool handshakeMismatched = h != null && l != null && h.NeedHandshake != l.NeedHandshake;
+            bool mismatched = needHandshake && (h == null || l == null || h.Hash != l.Hash || handshakeMismatched);
             bool showHash = h != null && l != null && h.Hash != l.Hash && h.Version == l.Version && h.Build == l.Build;
-            string ToText(AddonInstallationStatus? a) => a == null ? notInstalled : a.Version + (showHash ? $" #{(uint)a.Hash:X8}" : "");
+            string ToText(AddonInstallationStatus? a) => a == null ? notInstalled : a.Version + (showHash ? $" #{(uint)a.Hash:X8}" : "") + (handshakeMismatched && !a.NeedHandshake ? $" ({scriptNotLoaded})" : "");
             return new Row((h ?? l)!.Name, ToText(h), ToText(l), mismatched);
         });
         foreach (var row in addonRows.OrderBy(r => r.Label)) yield return row;

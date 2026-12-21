@@ -1,6 +1,7 @@
 ﻿using Nebula.Roles.Complex;
 using Virial;
 using Virial.Assignable;
+using Virial.Media.Presentations;
 using Virial.Components;
 using Virial.Configuration;
 using Virial.Events.Game;
@@ -11,7 +12,7 @@ using Virial.Game;
 namespace Nebula.Roles.Neutral;
 
 [NebulaRPCHolder]
-public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole
+public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole, IAssignableDocument
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.chainShifter", new(115, 115, 115), TeamRevealType.OnlyMe);
 
@@ -28,6 +29,152 @@ public class ChainShifter : DefinedRoleTemplate, HasCitation, DefinedRole
 
     static private GameStatsEntry StatsShift = NebulaAPI.CreateStatsEntry("stats.chainShifter.shift", GameStatsCategory.Roles, MyRole);
     bool IGuessed.CanBeGuessDefault => false;
+
+    bool IAssignableDocument.HasTips => true;
+    IEnumerable<AssignableDocumentTip>? IAssignableDocument.GetTips() => [("role.chainShifter.tips.shiftCondition", ShiftConditionPresentation(), 2.53f)];
+
+    private enum ShiftScenario { Success, ShifterDead, TargetDead, ShifterDiesAfterMeetingStart }
+
+    /// <summary>
+    /// 役職の交換が成立する場合、チェインシフターが死亡している場合、相手が死亡している場合を順に再生します。
+    /// 各場面は同期段階を4つずつ使います。(開始, 会議開始, 会議終了, 右端に到着)
+    /// </summary>
+    static private Presentation ShiftConditionPresentation()
+    {
+        const int ShifterColor = 7;
+        const int TargetColor = 1;
+        const float CrewSize = 0.75f;
+        const float StartX = -2.2f, MeetingStartX = -0.95f, MeetingEndX = 0.35f, EndX = 1.65f;
+        const float CaptionTopY = 0.95f, ShifterY = 0.3f, TargetY = -0.5f, LabelOffset = 0.3f, CaptionBottomY = -0.95f;
+        const float RunDuration = 1.2f, HoldDuration = 1.2f, SwapDuration = 0.6f, EndHoldDuration = 1.5f, FadeDuration = 0.3f;
+        string Translate(string key) => Language.Translate("role.chainShifter.tips.shiftCondition." + key);
+
+        Virial.Color captionColor = new(0.8f, 0.8f, 0.8f);
+        Virial.Color aliveColor = new(0.4f, 1f, 0.4f);
+        Virial.Color deadColor = new(1f, 0.35f, 0.35f);
+        string shifterName = (MyRole as DefinedRole).DisplayColoredName;
+        ShiftScenario[] scenarios = [ShiftScenario.Success, ShiftScenario.ShifterDead, ShiftScenario.TargetDead, ShiftScenario.ShifterDiesAfterMeetingStart];
+        string CaptionKey(ShiftScenario scenario) => scenario switch
+        {
+            ShiftScenario.ShifterDead => "caption.shifterDead",
+            ShiftScenario.TargetDead => "caption.targetDead",
+            ShiftScenario.ShifterDiesAfterMeetingStart => "caption.shifterDiesAfterMeetingStart",
+            _ => "caption.success"
+        };
+
+        var p = new Presentation(new(5.55f, 2.3f)) { LoopInterval = 0.5f };
+
+        //全場面で共通の表示
+        p.Rectangle(new(MeetingStartX, -0.05f), new(0.03f, 1.6f), new(1f, 1f, 1f, 0.25f));
+        p.Rectangle(new(MeetingEndX, -0.05f), new(0.03f, 1.6f), new(1f, 1f, 1f, 0.25f));
+        var meetingStartCaption = p.Text(Translate("meetingStart"), new(MeetingStartX, CaptionBottomY), 1.3f, captionColor);
+        var meetingEndCaption = p.Text(Translate("meetingEnd"), new(MeetingEndX, CaptionBottomY), 1.3f, captionColor);
+        var topCaption = p.WrappedText(Translate(CaptionKey(scenarios[0])), new(0f, CaptionTopY), 4.8f, 1.2f);
+
+        for (int index = 0; index < scenarios.Length; index++)
+        {
+            var scenario = scenarios[index];
+            int stage = index * 4;
+            bool shifterAliveAtStart = scenario != ShiftScenario.ShifterDead;
+            bool targetAliveAtEnd = scenario != ShiftScenario.TargetDead;
+            bool shifted = shifterAliveAtStart && targetAliveAtEnd;
+
+            meetingStartCaption.Sync(stage + 1).ScaleTo(1.25f, 0.15f, Easing.Out).ScaleTo(1f, 0.15f);
+            meetingEndCaption.Sync(stage + 2).ScaleTo(1.25f, 0.15f, Easing.Out).ScaleTo(1f, 0.15f);
+            if (stage > 0) topCaption.Sync(stage).Hide().SetText(Translate(CaptionKey(scenario))).FadeIn(FadeDuration);
+
+            //場面の開始時に現れる。最初の場面は初めから表示しておく。
+            T Begin<T>(T element) where T : PresentationElement => stage > 0 ? element.Hidden().Sync(stage).FadeIn(FadeDuration) : element;
+            //最後の場面の締めくくりで消え、次の場面の開始を待たせる。
+            void End(PresentationElement element)
+            {
+                element.Cursor = new(stage + 3, SwapDuration + EndHoldDuration);
+                element.FadeOut(FadeDuration).Sync(stage + 4);
+            }
+
+            //クルーと役職名を同じ経路で動かす。dieAtStageの区間の途中で死亡する。
+            void Row(int colorId, float y, string label, int? dieAtStage, Virial.Compat.Vector2 swappedLabelPosition)
+            {
+                var crew = Begin(p.Crew(colorId, new(StartX, y), CrewSize)).Wait(0.2f);
+                var text = Begin(p.Text(label, new(StartX, y + LabelOffset), 1.2f)).Wait(0.2f);
+
+                void Segment(int segmentStage, float toX)
+                {
+                    if (dieAtStage == segmentStage)
+                    {
+                        float midX = (crew.Position.LastValue.x + toX) * 0.5f;
+                        crew.RunTo(new(midX, y), RunDuration * 0.5f).Die(true).RunTo(new(toX, y), RunDuration * 0.5f);
+                        text.MoveTo(new(midX, y + LabelOffset), RunDuration * 0.5f, Easing.Linear).MoveTo(new(toX, y + LabelOffset), RunDuration * 0.5f, Easing.Linear);
+                    }
+                    else
+                    {
+                        crew.RunTo(new(toX, y), RunDuration);
+                        text.MoveTo(new(toX, y + LabelOffset), RunDuration, Easing.Linear);
+                    }
+                    crew.Sync(segmentStage).Wait(HoldDuration);
+                    text.Sync(segmentStage).Wait(HoldDuration);
+                }
+
+                Segment(stage + 1, MeetingStartX);
+                Segment(stage + 2, MeetingEndX);
+                crew.RunTo(new(EndX, y), 0.8f).Sync(stage + 3);
+                text.MoveTo(new(EndX, y + LabelOffset), 0.8f, Easing.Linear).Sync(stage + 3);
+                if (shifted)
+                {
+                    text.MoveTo(swappedLabelPosition, SwapDuration);
+                }
+                else
+                {
+                    //入れ替わろうとして少し動き、ガクっと元の位置に戻される。
+                    Virial.Compat.Vector2 origin = new(EndX, y + LabelOffset);
+                    Virial.Compat.Vector2 blocked = new(origin.x, origin.y + (swappedLabelPosition.y - origin.y) * 0.12f);
+                    text.MoveTo(blocked, 0.25f, Easing.Out).MoveTo(origin, 0.08f, Easing.In);
+                }
+                End(crew);
+                End(text);
+            }
+
+            //各区切りでの生死
+            void Status(int statusStage, float x, float y, bool alive)
+            {
+                p.Text(Translate(alive ? "alive" : "dead"), new(x + 0.27f, y + 0.15f), 1.2f, alive ? aliveColor : deadColor)
+                    .Hidden().Sync(statusStage).FadeIn(0.2f).Wait(HoldDuration - 0.4f).FadeOut(0.2f);
+            }
+
+            int? shifterDeathStage = scenario switch
+            {
+                ShiftScenario.ShifterDead => stage + 1,
+                ShiftScenario.ShifterDiesAfterMeetingStart => stage + 2,
+                _ => null
+            };
+            Row(ShifterColor, ShifterY, shifterName, shifterDeathStage, new(EndX, TargetY + LabelOffset));
+            Row(TargetColor, TargetY, Translate("otherRole"), scenario == ShiftScenario.TargetDead ? stage + 2 : null, new(EndX, ShifterY + LabelOffset));
+            Status(stage + 1, MeetingStartX, ShifterY, shifterAliveAtStart);
+            Status(stage + 2, MeetingEndX, TargetY, targetAliveAtEnd);
+
+            //会議開始・会議終了の時点で条件を満たしたか
+            void ConditionMark(int markStage, TextElement caption, bool satisfied)
+            {
+                var mark = p.Mark(satisfied ? MarkType.Check : MarkType.Cross, new(0.08f, 0.02f), 2.2f, satisfied ? aliveColor : deadColor).AttachTo(caption, ElementCorner.TopRight).Hidden()
+                    .Sync(markStage).Show().ScaleTo(1.3f, 0.15f, Easing.Out).ScaleTo(1f, 0.15f);
+
+                //結果を示すときに、交換されるなら両方の✓を、交換されないなら×を再び膨らませる。
+                if (shifted || !satisfied)
+                {
+                    mark.Cursor = new(stage + 2, HoldDuration);
+                    mark.ScaleTo(1.4f, 0.15f, Easing.Out).ScaleTo(1f, 0.2f);
+                }
+                End(mark);
+            }
+            ConditionMark(stage + 1, meetingStartCaption, shifterAliveAtStart);
+            ConditionMark(stage + 2, meetingEndCaption, targetAliveAtEnd);
+
+            var result = p.Text(Translate(shifted ? "swap" : "noSwap"), new(EndX, CaptionBottomY), 1.3f, shifted ? Virial.Color.White : deadColor).Hidden().Sync(stage + 2).Wait(HoldDuration).FadeIn(FadeDuration);
+            End(result);
+        }
+
+        return p;
+    }
 
 
     public class Instance : RuntimeVentRoleTemplate, RuntimeRole

@@ -8,6 +8,7 @@
 # Document
 
 "role.damned.doc" : "自覚できないモディファイアです。<br>一度だけキルを防ぎ、呪いを発動させます。"
+"role.damned.tips" : "・ダムドをキルしようとして呪いで死亡したプレイヤーの死因は<b>%STATE_CURSED%</b>になります。"
 
 # Options
 

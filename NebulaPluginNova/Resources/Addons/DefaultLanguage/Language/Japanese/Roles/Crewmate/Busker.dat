@@ -11,6 +11,7 @@
 "role.busker.ability.main" : "偽装死して幽霊状態のままマップ上を移動できます。<br>しかし、しばらくの間復活しなかったり、会議が始まってしまうと本当に死亡してしまいます。"
 "role.busker.ability.pseudocide" : "<title>偽装死</title>幽霊になって移動できます。"
 "role.busker.ability.revive" : "<title>復活</title>その場で復活します。マップ内でのみ復活できます。<br>偽装死の効果時間中に復活しないと、以後は復活できなくなってしまいます。"
+"role.busker.tips" : "・偽装死している間や、偽装死から復活できずに死亡した場合の死因は<b>%STATE_PSEUDOCIDE%</b>になります。"
 
 # Options
 

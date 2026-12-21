@@ -12,6 +12,7 @@
 "role.arsonist.ability.main" : ""
 "role.arsonist.ability.douse" : "<title>涂油</title>需要紧紧贴着其他玩家继续涂油，当所有人都被涂上油，涂油技能就会变成<b>点火</b>。"
 "role.arsonist.ability.ignite" : "<title>点火</title>只有全部存活玩家都被涂油才能获得此技能。使用后，纵火犯直接胜利。"
+"role.arsonist.tips" : "・胜利时，被点火的玩家不会死亡，会被视为存活的状态下游戏结束。"
 
 # Options
 

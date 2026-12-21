@@ -272,6 +272,12 @@ public static class ConsoleCanUsePatch
             }
         }
 
+        if (GameOperatorManager.Instance?.Run(PlayerCheckCanUseConsoleLocalEvent.Get(info, __instance)).IsBlocked ?? false)
+        {
+            __result = float.MaxValue;
+            return false;
+        }
+
         if (__instance.AllowImpostor) return true;
 
         if (!info.Role.HaveNormalTask)
@@ -584,6 +590,24 @@ class LadderCoolDownPatch
     }
 }
 
+[HarmonyPatch(typeof(Ladder), nameof(Ladder.PercentCool), MethodType.Getter)]
+class LadderPercentCoolPatch
+{
+    static float GetModCooldown() => GeneralConfigurations.LadderCoolDownOption;
+
+    static bool Prefix(Ladder __instance, out float __result)
+    {
+        if (NebulaPreprocessorImpl.Finished)
+        {
+            __result = Math.Clamp(__instance.CoolDown / Math.Max(0.01f, GetModCooldown()), 0f, 1f);
+            return false;
+        }
+
+        __result = 0f;
+        return true;
+    }
+}
+
 [HarmonyPatch(typeof(Ladder), nameof(Ladder.SetDestinationCooldown))]
 class LadderCoolDownUpdatePatch
 {
@@ -606,17 +630,41 @@ class LadderCoolDownUpdatePatch
     }
 }
 
-/*
 [HarmonyPatch(typeof(ZiplineConsole), nameof(ZiplineConsole.MaxCoolDown), MethodType.Getter)]
 class ZiplineCoolDownPatch
 {
+    static float GetModCooldown() => GeneralConfigurations.ZiplineCoolDownOption;
+
     static bool Prefix(ZiplineConsole __instance, out float __result)
     {
-        __result = Math.Max(0.01f, GeneralConfigurations.ZiplineCoolDownOption);
-        return false;
+        if (NebulaPreprocessorImpl.Finished)
+        {
+            __result = Math.Max(0.01f, GetModCooldown());
+            return false;
+        }
+
+        __result = 0f;
+        return true;
     }
 }
-*/
+
+[HarmonyPatch(typeof(ZiplineConsole), nameof(ZiplineConsole.PercentCool), MethodType.Getter)]
+class ZiplinePercentCoolPatch
+{
+    static float GetModCooldown() => GeneralConfigurations.ZiplineCoolDownOption;
+
+    static bool Prefix(ZiplineConsole __instance, out float __result)
+    {
+        if (NebulaPreprocessorImpl.Finished)
+        {
+            __result = Math.Clamp(__instance.CoolDown / Math.Max(0.01f, GetModCooldown()), 0f, 1f);
+            return false;
+        }
+
+        __result = 0f;
+        return true;
+    }
+}
 
 [HarmonyPatch(typeof(ZiplineBehaviour._CoUseZipline_d__39), nameof(ZiplineBehaviour._CoUseZipline_d__39.MoveNext))]
 class ZiplineSetCoolDownPatch

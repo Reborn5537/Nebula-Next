@@ -8,7 +8,7 @@
 # Document
 
 "role.evilGuesser.doc" : "会議中にプレイヤーの能力を推察してキルできるインポスターです。<br>推察を誤ると代わりに自身が死亡します。"
-"role.evilGuesser.tips" : "・会議中に使用できる能力が複数ある場合、能力のアイコンを右クリックすると能力を切り替えられます。"
+"role.evilGuesser.tips" : "・会議中に使用できる能力が複数ある場合、能力のアイコンを右クリックすると能力を切り替えられます。<br>・推察されたプレイヤーの死因は<b>%STATE_GUESSED%</b>、推察に失敗して死亡した場合の死因は<b>%STATE_MISGUESSED%</b>になります。"
 
 # Options
 
