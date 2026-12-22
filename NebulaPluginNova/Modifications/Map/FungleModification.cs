@@ -29,6 +29,7 @@ static internal class FungleModification
 
     public static void ModifyEarlier(ShipStatus ship)
     {
+        SelectiveBlackout.Reset();
         SetUpLightOutConsolesIfNeccesary();
 
         int fungleVariation = GeneralConfigurations.FungleVariation;
@@ -69,9 +70,9 @@ static internal class FungleModification
             var map = MapBehaviour.Instance;
             if(map.transform.TryFindChild(out var roomeNames, "RoomNames"))
             {
-                if (map.transform.TryFindChild(out var reactor, "Reactor")) reactor.transform.localPosition += new Vector3(0f, 0.4f, 0f);
-                if (map.transform.TryFindChild(out var engine, "UpperEngine")) engine.transform.localPosition += new Vector3(-0.2f, -0.3f, 0f);
-                if (map.transform.TryFindChild(out var miningPit, "MiningPit")) miningPit.transform.localPosition += new Vector3(0f, -0.08f, 0f);
+                if (roomeNames.TryFindChild(out var reactor, "Reactor")) reactor.transform.localPosition += new Vector3(0f, 0.4f, 0f);
+                if (roomeNames.TryFindChild(out var engine, "UpperEngine")) engine.transform.localPosition += new Vector3(-0.2f, -0.3f, 0f);
+                if (roomeNames.TryFindChild(out var miningPit, "MiningPit")) miningPit.transform.localPosition += new Vector3(0f, -0.08f, 0f);
             }
             if(map.countOverlay.transform.TryFindChild(out var engineCount, "UpperEngine")) engineCount.transform.localPosition += new Vector3(-0.2f, -0.3f, 0f);
         }, NebulaAPI.CurrentGame!);
@@ -167,32 +168,23 @@ static internal class FungleModification
     {
         GameOperatorManager.Instance!.Subscribe<MapInstantiateEvent>(ev =>
         {
-            var infected = MapBehaviour.Instance.infectedOverlay;
-            var lightOut = GameObject.Instantiate(VanillaAsset.MapAsset[0].MapPrefab.infectedOverlay.transform.GetChild(3).GetChild(1).gameObject, infected.transform);
-            lightOut.transform.localPosition = GeneralConfigurations.FungleVariation == 2 ? new(-0.117f, -0.8363f, -2f) : new(-1.2788f, 1.5801f, -2f);
-            lightOut.transform.localScale = new(0.8f, 0.8f, 1f);
-            var renderer = lightOut.GetComponent<SpriteRenderer>();
-            renderer.SetCooldownNormalizedUvs();
-            var button = lightOut.GetComponent<ButtonBehavior>();
-            button.OnClick = new();
-            button.OnClick.AddListener(() =>
+            if (SelectiveBlackout.IsEnabled)
             {
-                if (!infected.CanUseSabotage) return;
-                ship.RpcUpdateSystem(SystemTypes.Sabotage, (byte)SystemTypes.Electrical);
-            });
-            var allButtons = infected.allButtons.ToList();
-            allButtons.Add(button);
-            infected.allButtons = allButtons.ToArray();
-
-            GameOperatorManager.Instance.Subscribe<GameHudUpdateEvent>(ev =>
-            {
-                if (infected.sabSystem != null)
+                foreach (var console in SelectiveBlackout.GetConsoles())
                 {
-                    var perc = infected.DoorsPreventingSabotage ? 1f : infected.sabSystem.PercentCool;
-                    if (renderer.AsBoolFast()) renderer.material.SetFloat("_Percent", perc);
+                    Vector3 pos = console.name switch
+                    {
+                        "lightJungle" => new(-1.45f, -0.9f, -2f),
+                        "lightMining" => new(2.6f, 1.14f, -2f),
+                        _ => new(-1.2788f, 1.5801f, -2f)
+                    };
+                    SelectiveBlackout.CreateSabotageButton(console.name, pos, console.ConsoleId, console.name == "lightMining" ? MapBehaviour.Instance.infectedOverlay.transform.GetChild(7) : null);
                 }
-
-            }, new GameObjectLifespan(MapBehaviour.Instance.gameObject));
+            }
+            else
+            {
+                SelectiveBlackout.CreateSabotageButton("lightOut", GeneralConfigurations.FungleVariation == 2 ? new(-0.117f, -0.8363f, -2f) : new(-1.2788f, 1.5801f, -2f), null);
+            }
         }, Virial.NebulaAPI.CurrentGame!);
         var switchSystem = new SwitchSystem();
         ship.Systems[SystemTypes.Electrical] = switchSystem.CastFast<ISystemType>();

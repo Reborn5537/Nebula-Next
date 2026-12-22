@@ -14,6 +14,9 @@
 "options.map.stepsOfWiringGame" : "Steps Of Wiring Game"
 "options.task.fakeScan" : "Fake Scan"
 "options.task.fakeScan.detail" : "Allow players without tasks to move onto the scan platform."
+"options.task.fakeTask" : "Fake Tasks"
+"options.task.fakeTask.detail" : "Allow players without tasks to actually open and play the minigames of their fake tasks. Completing them does not count toward task progress."
+"ui.task.fakeTaskComplete" : "Fake Task Completed"
 
 "options.task.noGuide.wiring" : "Fix Wiring Task"
 "options.task.noGuide.wiring.detail" : "When turned on, the location of the derivation point (second and subsequent locations) of the wiring task becomes unknown."

@@ -1,4 +1,5 @@
-﻿using Nebula.Roles.Crewmate;
+﻿using Nebula.Behavior;
+using Nebula.Roles.Crewmate;
 using Nebula.Roles.Modifier;
 using Nebula.VoiceChat;
 using Virial;
@@ -17,13 +18,14 @@ public class Impostor : DefinedRoleTemplate, DefinedRole, IAssignableDocument
 {
     static readonly public RoleTeam MyTeam = NebulaAPI.Preprocessor!.CreateTeam("teams.impostor", VColor.ImpostorColor.ToUnityColor(), TeamRevealType.Teams);
     
-    private Impostor():base("impostor", VColor.ImpostorColor, RoleCategory.ImpostorRole, MyTeam, [CanKillHidingPlayerOption]) {
+    private Impostor():base("impostor", VColor.ImpostorColor, RoleCategory.ImpostorRole, MyTeam, [CanKillHidingPlayerOption, CanSwitchToCrewmateVisionOption]) {
         ConfigurationHolder!.Illustration = new NebulaSpriteLoader("Assets/NebulaAssets/Sprites/Configurations/Impostor.png");
     }
 
     RuntimeRole RuntimeAssignableGenerator<RuntimeRole>.CreateInstance(GamePlayer player, int[] arguments) => new Instance(player);
 
     static public BoolConfiguration CanKillHidingPlayerOption = NebulaAPI.Configurations.Configuration("options.role.impostor.canKillHidingPlayer", false);
+    static public BoolConfiguration CanSwitchToCrewmateVisionOption = NebulaAPI.Configurations.Configuration("options.role.impostor.canSwitchToCrewmateVision", false);
 
     static public Impostor MyRole = new Impostor();
     bool ISpawnable.IsSpawnable => true;
@@ -131,6 +133,7 @@ public class ImpostorBasicRuleOperator : AbstractModule<Virial.Game.Game>, IGame
         if (ev.Role.Role.Category == RoleCategory.ImpostorRole)
         {
             ModSingleton<RadioManager>.Instance?.Register(RadioKind.Impostor, Language.Translate("voiceChat.info.impostorRadio"), p => p.Role.Role.Category == RoleCategory.ImpostorRole, ev.Role, VColor.ImpostorColor);
+            if (Impostor.CanSwitchToCrewmateVisionOption) new ImpostorVisionSwitcher(ev.Role).Register(ev.Role);
         }
     }
 
@@ -157,6 +160,47 @@ public class ImpostorBasicRuleOperator : AbstractModule<Virial.Game.Game>, IGame
     {
         if ((ev.Player1.IsImpostor || ev.Player1.IsMadmate) && (ev.Player2.IsImpostor || ev.Player2.IsMadmate)) ev.MarkAsSameSide();
     }
+}
+
+internal class ImpostorVisionSwitcher : IGameOperator
+{
+    static private readonly Image buttonSprite = SpriteLoader.FromResource("Nebula.Resources.Buttons.ImpostorLightButton.png", 115f);
+    static private readonly IDividedSpriteLoader noticeIcons = DividedSpriteLoader.FromResource("Nebula.Resources.UpperInfoIcons.png", 100f, 50, 50, true);
+    static public bool UsingCrewmateVision { get; private set; } = false;
+
+    public ImpostorVisionSwitcher(RuntimeRole role)
+    {
+        UsingCrewmateVision = false;
+        var player = role.MyPlayer;
+        var button = NebulaAPI.Modules.AbilityButton(role, isLeftSideButton: true)
+            .BindKey(Virial.Compat.VirtualKeyInput.VisionSwitch, "impostor.switchVision")
+            .SetLabel("switchVision")
+            .SetImage(buttonSprite);
+        button.Visibility = _ => !player.IsDead;
+        button.Availability = _ => !player.IsDead;
+        button.OnClick = button =>
+        {
+            UsingCrewmateVision = !UsingCrewmateVision;
+            ShowNotice();
+        };
+        myPlayer = role.MyPlayer;
+    }
+
+    private GamePlayer myPlayer;
+
+    private void ShowNotice()
+    {
+        DefinedRole role = UsingCrewmateVision ? Nebula.Roles.Crewmate.Crewmate.MyRole : Impostor.MyRole;
+        var text = Language.Translate(UsingCrewmateVision ? "ui.visionSwitch.crewmate" : "ui.visionSwitch.impostor").Color(role.Color);
+        UpperNotice.Show(UpperNotice.IconWidget(noticeIcons.GetSprite(UsingCrewmateVision ? 1 : 0), "ui.visionSwitch.header", text), 1.2f);
+    }
+
+    void OnTaskPhaseRestart(TaskPhaseRestartEvent ev)
+    {
+        if (!myPlayer.IsDead) ShowNotice();
+    }
+
+    void IGameOperator.OnReleased() => UsingCrewmateVision = false;
 }
 
 internal static class KillerOpportunityHelpers { 

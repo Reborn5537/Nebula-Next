@@ -47,8 +47,9 @@ public class LightPatch
 
         var info = GamePlayer.LocalPlayer;
         var modinfo = info?.Unbox();
-        bool hasImpostorVision = modinfo?.Role.HasImpostorVision ?? false;
-        bool ignoreBlackOut = (modinfo?.Role.IgnoreBlackout ?? true) || (info?.AllAbilities.Any(a => a.IgnoreBlackout) ?? false);
+        bool crewmateVision = Nebula.Roles.Impostor.ImpostorVisionSwitcher.UsingCrewmateVision;
+        bool hasImpostorVision = !crewmateVision && (modinfo?.Role.HasImpostorVision ?? false);
+        bool ignoreBlackOut = (!crewmateVision && (modinfo?.Role.IgnoreBlackout ?? true)) || (info?.AllAbilities.Any(a => a.IgnoreBlackout) ?? false);
 
         if (ignoreBlackOut) t = 1f;
 
@@ -289,7 +290,7 @@ public static class OneWayShadowsPatch
         var info = GamePlayer.LocalPlayer;
         if (info == null) return true;
 
-        __result = (__instance.IgnoreImpostor && info.Role.HasImpostorVision) || __instance.RoomCollider.OverlapPoint(lightSource.transform.GetPositionFast());
+        __result = (__instance.IgnoreImpostor && info.Role.HasImpostorVision && !Nebula.Roles.Impostor.ImpostorVisionSwitcher.UsingCrewmateVision) || __instance.RoomCollider.OverlapPoint(lightSource.transform.GetPositionFast());
         return false;
     }
 }

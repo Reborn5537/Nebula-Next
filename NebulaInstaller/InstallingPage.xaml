@@ -10,6 +10,10 @@
 
     <Grid>
         <TextBlock HorizontalAlignment="Left" Margin="20,20,0,0" TextWrapping="Wrap" VerticalAlignment="Top" ><Run Language="ja-jp" Text="インストール中です。しばらくお待ちください..."/></TextBlock>
+        <TextBlock x:Name="PhaseText" HorizontalAlignment="Left" Margin="20,70,20,0" VerticalAlignment="Top"/>
+        <ProgressBar x:Name="Bar" Margin="20,95,20,0" Height="18" VerticalAlignment="Top" Minimum="0" Maximum="1"/>
+        <TextBlock x:Name="PercentText" HorizontalAlignment="Right" Margin="0,118,20,0" VerticalAlignment="Top"/>
+        <TextBlock x:Name="FileText" Margin="20,140,20,0" VerticalAlignment="Top" TextTrimming="CharacterEllipsis" Foreground="#606060"/>
 
     </Grid>
 </Page>

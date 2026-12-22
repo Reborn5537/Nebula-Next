@@ -1,45 +1,62 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace NebulaInstaller
+namespace NebulaInstaller;
+
+public partial class SelectVanillaPage : Page
 {
-    /// <summary>
-    /// SelectVanillaPage.xaml の相互作用ロジック
-    /// </summary>
-    public partial class SelectVanillaPage : Page
+    public SelectVanillaPage()
     {
-        public SelectVanillaPage()
+        InitializeComponent();
+
+        var found = AUInstalling.FindAmongUs().ToArray();
+        var candidates = found.Where(c => AUInstalling.IsVanillaAmongUsDirectory(c.path)).ToArray();
+        var modded = found.Where(c => !AUInstalling.IsVanillaAmongUsDirectory(c.path)).Select(c => c.platform == GamePlatform.Steam ? "Steam" : "Epic Games").ToArray();
+        if (modded.Length > 0)
         {
-            InitializeComponent();
+            ModdedNoteText.Text = $"※ {string.Join("と", modded)}のゲームディレクトリで、他のModが導入されたAmong Usが見つかりました。";
+            ModdedNoteText.Visibility = Visibility.Visible;
+        }
+        if (candidates.Length > 0)
+        {
+            GuideText.Text = "Nebula on the Ship導入のコピー元とするAmong Usを選択してください。";
+            foreach (var (path, platform) in candidates)
+            {
+                var button = new Button
+                {
+                    Content = $"[{platform}]  {path}",
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    HorizontalContentAlignment = HorizontalAlignment.Left,
+                    Height = 30,
+                    Padding = new Thickness(10, 0, 10, 0),
+                    Margin = new Thickness(0, 0, 0, 6),
+                };
+                button.Click += (_, _) => MainWindow.Instance.OpenPage(new SelectInstallToPage(path, platform));
+                CandidatesPanel.Children.Add(button);
+            }
+            DetectedPanel.Visibility = Visibility.Visible;
+            SelectButton.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void ClickNext(object sender, RoutedEventArgs e)
+    {
+        string? path = AUInstalling.GetAmongUsDirectoryPath();
+
+        if (path == null)
+        {
+            if (DetectedPanel.Visibility != Visibility.Visible) Application.Current.Shutdown();
+            return;
         }
 
-        private void ClickNext(object sender, RoutedEventArgs e)
-        {
-            string? path = AUInstalling.GetAmongUsDirectoryPath();
+        if (!AUInstalling.IsVanillaAmongUsDirectory(path!))
+            MainWindow.Instance.OpenPage(new SelectVanillaPageAgain());
+        else
+            MainWindow.Instance.OpenPage(new SelectPlatformPage(path!));
+    }
 
-            if(path == null) Application.Current.Shutdown();
-
-            if (!AUInstalling.IsVanillaAmongUsDirectory(path!))
-                MainWindow.Instance.OpenPage(new SelectVanillaPageAgain());
-            else
-                MainWindow.Instance.OpenPage(new SelectPlatformPage(path!));
-        }
-
-        private void ClickPrev(object sender, RoutedEventArgs e)
-        {
-            MainWindow.Instance.OpenPage(new StartPage());
-        }
+    private void ClickPrev(object sender, RoutedEventArgs e)
+    {
+        MainWindow.Instance.OpenPage(new StartPage());
     }
 }

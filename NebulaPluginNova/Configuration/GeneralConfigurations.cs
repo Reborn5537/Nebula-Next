@@ -127,6 +127,7 @@ public static class GeneralConfigurations
     static internal BoolConfiguration MapFlipYOption = NebulaAPI.Configurations.Configuration("options.map.flipY", false);
     static internal BoolConfiguration CanHearOthersFootstepOption = NebulaAPI.Configurations.Configuration("options.map.canHearOthersFootstep", false);
     static internal FloatConfiguration OthersFootstepRangeOption = NebulaAPI.Configurations.Configuration("options.map.othersFootstepRange", (float[])[1f, 2.5f, 5f, 7.5f, 10f, 15f, 20f], 5f, FloatConfigurationDecorator.Ratio, () => CanHearOthersFootstepOption);
+    static internal BoolConfiguration SelectiveBlackoutOption = NebulaAPI.Configurations.Configuration("options.map.selectiveBlackout", false);
     static internal BoolConfiguration HideFarKillerOption = NebulaAPI.Configurations.Configuration("options.map.hideFarKiller", false);
     static internal BoolConfiguration RandomMapOption = NebulaAPI.Configurations.Configuration("options.map.randomMap", false);
 
@@ -180,6 +181,7 @@ public static class GeneralConfigurations
     static internal IConfigurationHolder MapOptions = NebulaAPI.Configurations.Holder("options.map", [ConfigurationTab.Settings], [GameModes.FreePlay, GameModes.Standard]).AppendConfigurations([
         Group("options.map.group.spawning",SpawnMethodOption, SpawnCandidatesOption, SpawnCandidateFilterOption),
         Group("options.map.group.utilities", SilentVentOption, SilentDoorOption, CanOpenMapWhileUsingUtilityOption, LadderCoolDownOption, ZiplineCoolDownOption, PlatformCooldownOption),
+        SelectiveBlackoutOption,
         Group("options.map.group.randomMap", [RandomMapOption, ..RandomMapEntries.Select(e => e.Configuration)]),
         Group("options.map.group.footstep", CanHearOthersFootstepOption, OthersFootstepRangeOption),
         Group("options.map.group.teleporter", NumOfTeleportationPortalOption, NonCrewmateCanUseTeleporterImmediatelyOption),
@@ -287,10 +289,12 @@ public static class GeneralConfigurations
     static internal BoolConfiguration NoGuideReplacePartsOption = NebulaAPI.Configurations.Configuration("options.task.noGuide.replaceParts", false);
     static internal BoolConfiguration NoGuideCollectSamplesOption = NebulaAPI.Configurations.Configuration("options.task.noGuide.collectSamples", false);
     static internal BoolConfiguration FakeScanOption = NebulaAPI.Configurations.Configuration("options.task.fakeScan", false);
+    static internal BoolConfiguration FakeTaskOption = NebulaAPI.Configurations.Configuration("options.task.fakeTask", false);
     static internal IConfigurationHolder TaskOptions = NebulaAPI.Configurations.Holder("options.task", [ConfigurationTab.Settings], [GameModes.FreePlay, GameModes.Standard]).AppendConfigurations([
         Group("options.task.group.wiring", RandomizedWiringOption, StepsOfWiringGameOption),
         Group("options.task.group.noGuide", NoGuideWiringOption, NoGuideUploadOption, NoGuideDivertPowerOption, NoGuideGarbageOption, NoGuideSortRecordsOption, NoGuideMarshmallowOption, NoGuideHelpCritterOption, NoGuideReplacePartsOption, NoGuideCollectSamplesOption),
-        FakeScanOption
+        FakeScanOption,
+        FakeTaskOption
         ]);
 
     static internal ValueConfiguration<int> ReportRangeOption = NebulaAPI.Configurations.Configuration("options.report.reportRange", ["options.report.reportRange.default", "options.report.reportRange.fixed", "options.report.reportRange.eyesight"], 0);

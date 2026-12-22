@@ -12,6 +12,7 @@
         <TextBlock HorizontalAlignment="Left" Margin="20,20,0,0" TextWrapping="Wrap" VerticalAlignment="Top" ><Run Text="Nebula on the Shipの"/><Run Text="インストールを開始します。"/><LineBreak/><Run/><LineBreak/><Run Text="Nebula on the Ship は Among Us に様々な要素を追加するModです。"/><LineBreak/><Run Text="導入に際して"/><Run Language="ja-jp" Text="、このPCに"/><Run Text="Among Us"/><Run Language="ja-jp" Text="が既にインストールされている"/><Run Text="必要があります。"/></TextBlock>
         <Button Content="開始" Margin="0,0,20,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80" Click="ClickNext"/>
         <Button Content="終了" Margin="0,0,110,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80"  Click="ClickExit"/>
+        <Button x:Name="RevertSteamButton" Content="Steamに追加したAmong Us NoSを削除する" Margin="20,0,0,20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Padding="10,0" Visibility="Collapsed" Click="ClickRevertSteam"/>
 
     </Grid>
 </Page>

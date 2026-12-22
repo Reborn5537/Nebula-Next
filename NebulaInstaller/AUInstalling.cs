@@ -27,14 +27,9 @@ static public class AUInstalling
     {
         return File.Exists("Among Us.exe");
     }
-    public static string? GetAmongUsDirectoryPath()
+    public static string? GetAmongUsDirectoryPath(string? initialDirectory = null)
     {
-        string steamDirectory = "\\Steam\\steamapps\\common\\Among Us";
-        string initialDirectory = Directory.GetCurrentDirectory();
-        if (Directory.Exists("C:\\Program Files" + steamDirectory))
-            initialDirectory = "C:\\Program Files" + steamDirectory;
-        else if (Directory.Exists("D:\\Program Files" + steamDirectory))
-            initialDirectory = "D:\\Program Files" + steamDirectory;
+        initialDirectory ??= SteamHelper.FindAmongUsDirectory() ?? FindEpicAmongUsDirectory() ?? Directory.GetCurrentDirectory();
         var dialog = new OpenFileDialog();
         dialog.Title = "Among Us.exeを選択してください。";
         dialog.Filter = "Game File|Among Us.exe";
@@ -61,6 +56,47 @@ static public class AUInstalling
         {
             return null;
         }
+    }
+
+    //Epic Games Launcherのインストール情報からAmong Usのインストール先を探します。
+    public static string? FindEpicAmongUsDirectory()
+    {
+        List<string> manifestDirectories = [];
+        try
+        {
+            using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Epic Games\EpicGamesLauncher");
+            if (key?.GetValue("AppDataPath") is string appData) manifestDirectories.Add(Path.Combine(appData, "Manifests"));
+        }
+        catch { }
+        manifestDirectories.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests"));
+
+        foreach (var directory in manifestDirectories.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Directory.Exists(directory)) continue;
+            foreach (var file in Directory.GetFiles(directory, "*.item"))
+            {
+                try
+                {
+                    using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+                    var root = json.RootElement;
+                    if (!root.TryGetProperty("DisplayName", out var name) || name.GetString() != "Among Us") continue;
+                    if (!root.TryGetProperty("InstallLocation", out var location)) continue;
+                    var path = location.GetString();
+                    if (path != null && File.Exists(Path.Combine(path, "Among Us.exe"))) return Path.GetFullPath(path);
+                }
+                catch { }
+            }
+        }
+        return null;
+    }
+
+    //見つかったAmong Usを列挙します。
+    public static IEnumerable<(string path, GamePlatform platform)> FindAmongUs()
+    {
+        var steam = SteamHelper.FindAmongUsDirectory();
+        if (steam != null) yield return (steam, GamePlatform.Steam);
+        var epic = FindEpicAmongUsDirectory();
+        if (epic != null) yield return (epic, GamePlatform.Epic);
     }
 
     public static GamePlatform GuessPlatform(string vanillaDirectoryPath)
@@ -90,36 +126,77 @@ static public class AUInstalling
         return path + " " + num;
     }
 
-    static public async Task CoInstall(string vanillaDirectoryPath, string installToDirectoryPath, GamePlatform platform, Action callBack)
+    public record InstallProgress(string Phase, string FileName, long DoneBytes, long TotalBytes);
+
+    static public async Task CoInstall(string vanillaDirectoryPath, string installToDirectoryPath, GamePlatform platform, IProgress<InstallProgress> progress)
     {
-        void CopyDirectory(string innerPath = "")
-        {
-            Directory.CreateDirectory(installToDirectoryPath + innerPath);
-
-            foreach (var file in Directory.GetFiles(vanillaDirectoryPath + innerPath))
-                File.Copy(file, installToDirectoryPath + innerPath + Path.DirectorySeparatorChar + Path.GetFileName(file), true);
-            foreach (var directory in Directory.GetDirectories(vanillaDirectoryPath + innerPath))
-            {
-                string newInnerPath = innerPath + Path.DirectorySeparatorChar + Path.GetFileName(directory);
-                CopyDirectory(newInnerPath);
-            }
-        }
-
-        /*
-        string zipResourceName = platform == GamePlatform.Epic
-            ? "NebulaInstaller.Resources.Nebula_Epic.zip"
-            : "NebulaInstaller.Resources.Nebula_Steam.zip";
-        */
         string zipResourceName = "NebulaInstaller.Resources.Nebula.zip";
 
         await Task.Run(() =>
         {
-            CopyDirectory();
-
+            var vanillaFiles = Directory.GetFiles(vanillaDirectoryPath, "*", SearchOption.AllDirectories);
             using var archive = new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream(zipResourceName)!);
-            archive.ExtractToDirectory(installToDirectoryPath, true);
+            long total = vanillaFiles.Sum(f => new FileInfo(f).Length) + archive.Entries.Sum(e => e.Length);
+            long done = 0;
 
-            callBack.Invoke();
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            string phase = "";
+            string fileName = "";
+            void Report(bool force = false)
+            {
+                if (!force && stopwatch.ElapsedMilliseconds < 50) return;
+                stopwatch.Restart();
+                progress.Report(new(phase, fileName, done, total));
+            }
+
+            byte[] buffer = new byte[1 << 20];
+            void CopyStream(Stream from, Stream to)
+            {
+                int read;
+                while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    to.Write(buffer, 0, read);
+                    done += read;
+                    Report();
+                }
+            }
+
+            phase = "Among Usをコピーしています";
+            Directory.CreateDirectory(installToDirectoryPath);
+            foreach (var file in vanillaFiles)
+            {
+                var relative = Path.GetRelativePath(vanillaDirectoryPath, file);
+                fileName = relative;
+                Report(true);
+                var destination = Path.Combine(installToDirectoryPath, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                using var from = File.OpenRead(file);
+                using var to = File.Create(destination);
+                CopyStream(from, to);
+            }
+
+            phase = "Nebula on the Shipを展開しています";
+            var root = Path.GetFullPath(installToDirectoryPath + Path.DirectorySeparatorChar);
+            foreach (var entry in archive.Entries)
+            {
+                var destination = Path.GetFullPath(Path.Combine(root, entry.FullName));
+                if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
+                if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
+                {
+                    Directory.CreateDirectory(destination);
+                    continue;
+                }
+                fileName = entry.FullName;
+                Report(true);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                using var from = entry.Open();
+                using var to = File.Create(destination);
+                CopyStream(from, to);
+            }
+
+            phase = "完了しました";
+            fileName = "";
+            Report(true);
         });
     }
 }

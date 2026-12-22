@@ -49,7 +49,8 @@ public class JailerAbility : IGameOperator, ILifespan
 
         var switchButton = NebulaAPI.Modules.AbilityButton(this, alwaysShow: true)
             .BindKey(Virial.Compat.VirtualKeyInput.Ability, "jailer.switchMap")
-            .SetLabel("switchMap");
+            .SetLabel("switchMap")
+            .SetImage(new WrapSpriteLoader(() => HudManager.Instance.SabotageButton.graphic.sprite));
         switchButton.Visibility = _ => isShowingJailerMap && AmongUsUtil.MapIsOpen;
         switchButton.OnClick = _ =>
         {
@@ -61,15 +62,36 @@ public class JailerAbility : IGameOperator, ILifespan
     private void UpdateOverlay()
     {
         var map = MapBehaviour.Instance;
-        map.countOverlay.gameObject.SetActive(!isShowingTasks);
         if (isShowingTasks)
         {
+            map.countOverlay.gameObject.SetActive(false);
             map.taskOverlay.Show();
         }
         else
         {
-            map.taskOverlay.Hide();
-            if (!map.countOverlayAllowsMovement && !MeetingHud.Instance.AsBoolFast()) AmongUsLLImpl.LocalPlayer.NetTransform.Halt();
+            ShowJailerAdmin(MeetingHud.Instance.AsBoolFast());
+        }
+    }
+
+    private void ShowJailerAdmin(bool inMeeting)
+    {
+        var map = MapBehaviour.Instance;
+        var countOverlay = map.countOverlay;
+        MapBehaviourExtension.InitializeModOption();
+        countOverlay.gameObject.SetActive(true);
+        if (inMeeting)
+            countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false);
+        else
+            countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false, true, Palette.ImpostorRed);
+        countOverlay.SetOptions(true, true);
+        ConsoleTimer.MarkAsNonConsoleMinigame();
+
+        map.taskOverlay.Hide();
+
+        if (!inMeeting)
+        {
+            map.countOverlayAllowsMovement = canMoveWithMapWatching;
+            if (!map.countOverlayAllowsMovement) AmongUsLLImpl.LocalPlayer.NetTransform.Halt();
         }
     }
 
@@ -82,41 +104,19 @@ public class JailerAbility : IGameOperator, ILifespan
     {
         if (MeetingHud.Instance.AsBoolFast())
         {
-            if (canUseAdminOnMeeting)
-            {
-                var map = MapBehaviour.Instance;
-                var countOverlay = map.countOverlay;
-                MapBehaviourExtension.InitializeModOption();
-                countOverlay.gameObject.SetActive(true);
-                countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false);
-                countOverlay.SetOptions(true, true);
-                ConsoleTimer.MarkAsNonConsoleMinigame();
-
-                map.taskOverlay.Hide();
-                isShowingJailerMap = true;
-                isShowingTasks = false;
-            }
+            if (canUseAdminOnMeeting) OpenJailerMap(true);
         }
         else
         {
-            OnOpenSabotageMap(null!);
+            OpenJailerMap(false);
         }
     }
 
-    void OnOpenSabotageMap(MapOpenSabotageEvent ev)
+    void OnOpenSabotageMap(MapOpenSabotageEvent ev) => OpenJailerMap(false);
+
+    private void OpenJailerMap(bool inMeeting)
     {
-        var map = MapBehaviour.Instance;
-        var countOverlay = map.countOverlay;
-        MapBehaviourExtension.InitializeModOption();
-        countOverlay.gameObject.SetActive(true);
-        countOverlay.SetModOption(canIdentifyImpostors && (GamePlayer.LocalPlayer?.IsImpostor ?? false), canIdentifyDeadBodies, false, false, true, Palette.ImpostorRed);
-        countOverlay.SetOptions(true, true);
-        ConsoleTimer.MarkAsNonConsoleMinigame();
-
-        map.taskOverlay.Hide();
-
-        map.countOverlayAllowsMovement = canMoveWithMapWatching;
-        if (!map.countOverlayAllowsMovement) AmongUsLLImpl.LocalPlayer.NetTransform.Halt();
+        ShowJailerAdmin(inMeeting);
         isShowingJailerMap = true;
         isShowingTasks = false;
     }
@@ -245,5 +245,15 @@ public class JailerAbility : IGameOperator, ILifespan
         countOverlay.transform.GetChild(16).localPosition += new Vector3(0.15f, -0.3f, 0f);
         countOverlay.transform.GetChild(17).localPosition += new Vector3(-0.1f, -0.5f, 0f);
         if (GeneralConfigurations.AirshipVentilationDoorOption.Value) countOverlay.transform.GetChild(18).localPosition += new Vector3(0f, -0.18f, 0f);
+
+        if (SelectiveBlackout.IsEnabled)
+        {
+            romeNames.GetChild(7).localPosition += new Vector3(0f, 0.09f, 0f);
+            romeNames.GetChild(13).localPosition += new Vector3(0f, 0.3f, 0f);
+            countOverlay.transform.GetChild(12).localPosition += new Vector3(0f, -0.25f, 0f);
+            countOverlay.transform.GetChild(14).localPosition += new Vector3(0f, -0.15f, 0f);
+            if (infectedOverlay.transform.TryFindChild(out var cargoBay, "BlackoutCargoBay")) cargoBay.localPosition += new Vector3(0f, 0.24f, 0f);
+            if (infectedOverlay.transform.TryFindChild(out var viewingDeck, "BlackoutViewingDeck")) viewingDeck.localPosition += new Vector3(0f, 0.27f, 0f);
+        }
     }
 }

@@ -1292,6 +1292,7 @@ public class Whammy : DefinedSingleAbilityRoleTemplate<Whammy.Ability>, DefinedR
     {
         int leftBalloons = 0;
         int[] IPlayerAbility.AbilityArguments => [IsUsurped.AsInt(), leftBalloons];
+        bool IPlayerAbility.CanDoFakeTask => false;
 
         AchievementToken<(bool killed, bool usedAbility, bool cleared)>? acAnother1Token = null;
         public Ability(GamePlayer player, bool isUsurped, int leftBalloons) : base(player, isUsurped)

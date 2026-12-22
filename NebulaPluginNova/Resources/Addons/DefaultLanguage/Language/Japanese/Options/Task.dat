@@ -14,6 +14,9 @@
 "options.map.stepsOfWiringGame" : "配線タスクのステップ数"
 "options.task.fakeScan" : "フェイクスキャン"
 "options.task.fakeScan.detail" : "タスクを持たないプレイヤーもスキャン台の上に移動できるようになります。"
+"options.task.fakeTask" : "フェイクタスク"
+"options.task.fakeTask.detail" : "タスクを持たないプレイヤーも、フェイクタスクのミニゲームを実際に開いてこなせるようになります。<br>タスクを完了してもクルーメイト勝利のためのタスク進捗には数えられません。"
+"ui.task.fakeTaskComplete" : "フェイクタスク完了"
 
 "options.task.noGuide.wiring" : "配線タスク"
 "options.task.noGuide.wiring.detail" : "オンにすると配線タスクの派生先(=2箇所目以降)の<br>場所が分からなくなります。"

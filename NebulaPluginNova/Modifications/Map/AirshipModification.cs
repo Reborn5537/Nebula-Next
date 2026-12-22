@@ -184,6 +184,28 @@ static internal class AirshipModification
             if (mapRooms.Count > 0) MapBehaviour.Instance.infectedOverlay.rooms = MapBehaviour.Instance.infectedOverlay.rooms.Concat(mapRooms).ToArray();
         }, NebulaAPI.CurrentGame!, 200);
 
+        SelectiveBlackout.Reset();
+        if (SelectiveBlackout.IsEnabled)
+        {
+            GameOperatorManager.Instance?.Subscribe<MapInstantiateEvent>(ev =>
+            {
+                var map = MapBehaviour.Instance;
+                map.infectedOverlay.transform.GetChild(1).GetChild(0).gameObject.SetActive(false);
+                map.infectedOverlay.transform.GetChild(3).localPosition += new Vector3(-0.26f, 0f, 0f);
+                if (map.transform.TryFindChild(out var cargoBayName, "RoomNames", "CargoBay")) cargoBayName.localPosition += new Vector3(0f, 0.26f, 0f);
+                foreach (var console in SelectiveBlackout.GetConsoles())
+                {
+                    Vector3 pos = console.Room switch
+                    {
+                        SystemTypes.GapRoom => new(0.67f, 1.06f, -1f),
+                        SystemTypes.CargoBay => new(3.42f, -0.19f, -1f),
+                        _ => new(-2.49f, -1.82f, -1f)
+                    };
+                    SelectiveBlackout.CreateSabotageButton("Blackout" + console.Room.ToString(), pos, console.ConsoleId, console.Room == SystemTypes.GapRoom ? map.infectedOverlay.transform.GetChild(3) : null);
+                }
+            }, NebulaAPI.CurrentGame!, 200);
+        }
+
         AddDoors(additionalDoors);
     }
 

@@ -9,15 +9,16 @@
       Title="SelectInstallToPage">
 
     <Grid>
-        <TextBlock HorizontalAlignment="Left" Margin="20,20,0,0" TextWrapping="Wrap" VerticalAlignment="Top" ><Run Language="ja-jp" Text="インストール先を選択します。"/></TextBlock>
-        <Button Content="インストール" Margin="40,80,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Height="30" Width="120" Click="ClickInstall"/>
-        <Button Content="カスタムインストール" Margin="40,140,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Height="30" Width="120" Click="ClickCustom"/>
+        <TextBlock HorizontalAlignment="Left" Margin="20,20,20,0" TextWrapping="Wrap" VerticalAlignment="Top" Text="Nebula on the Shipのインストール先を選択してください。"/>
+        <StackPanel Margin="40,60,20,0" VerticalAlignment="Top">
+            <TextBlock x:Name="RecommendedLabel" Text="推奨されるインストール先" Margin="0,0,0,4"/>
+            <Button x:Name="RecommendedButton" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Height="30" Padding="10,0" Margin="0,0,0,6" Click="ClickInstall"/>
+            <Button Content="他の場所を選択する" HorizontalAlignment="Left" Height="30" Padding="10,0" Click="ClickCustom"/>
+        </StackPanel>
         <Button Content="戻る" Margin="20,0,0,20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="80"  Click="ClickPrev"/>
-        <Label HorizontalAlignment="Left" Margin="180,80,0,0" Height="30" VerticalAlignment="Top" VerticalContentAlignment="Center" >
-            <Run Language="ja-jp" Text="推奨される場所に自動でインストールします。"/>
-        </Label>
-        <Label HorizontalAlignment="Left" Margin="180,140,0,0" Height="30" VerticalAlignment="Top" VerticalContentAlignment="Center" >
-            <Run Language="ja-jp" Text="ユーザーが選択したインストール先にインストールします。"/>
-        </Label>
+        <StackPanel x:Name="SteamLaunchPanel" Margin="40,190,20,0" VerticalAlignment="Top" Visibility="Collapsed">
+            <CheckBox x:Name="SteamLaunchCheckBox" Content="SteamからNoSを直接起動できるよう、設定を変更する" IsChecked="True"/>
+            <TextBlock Text="※Steamの再起動が必要です。" Margin="20,4,0,0"/>
+        </StackPanel>
     </Grid>
 </Page>

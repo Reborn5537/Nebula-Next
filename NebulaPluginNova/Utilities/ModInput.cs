@@ -190,5 +190,6 @@ public class NebulaInput
         modInput[Virial.Compat.VirtualKeyInput.SpectatorRight] = new(GetModKeyCodeGetter("spectatorRight", KeyCode.Period));
         modInput[Virial.Compat.VirtualKeyInput.SpectatorLeft] = new(GetModKeyCodeGetter("spectatorLeft", KeyCode.Comma));
         modInput[Virial.Compat.VirtualKeyInput.Stamp] = new(GetModKeyCodeGetter("stamp", KeyCode.R));
+        modInput[Virial.Compat.VirtualKeyInput.VisionSwitch] = new(GetModKeyCodeGetter("visionSwitch", KeyCode.L));
     }
 }

@@ -35,6 +35,12 @@ public interface IPlayerAbility : IBindPlayer, IGameOperator, ILifespan
     /// </summary>
     bool CanReport => true;
 
+    /// <summary>
+    /// タスクを持たないプレイヤーがフェイクタスクを実行できうるとき、trueを返します。
+    /// falseを返すアビリティが1つでもあれば、プレイヤーはフェイクタスクを実行できません。
+    /// </summary>
+    bool CanDoFakeTask => true;
+
     IEnumerable<IPlayerAbility> SubAbilities => [];
     IEnumerable<DefinedAssignable> SubAssignableOnHelp => [];
 

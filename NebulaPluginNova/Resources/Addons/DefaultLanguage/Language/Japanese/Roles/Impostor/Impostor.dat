@@ -13,6 +13,8 @@
 
 "options.role.impostor.detail" : "特殊な能力を持たない素のインポスターです。<br>割り当てる役職が他に無い場合にもこれが割り当てられます。"
 "options.role.impostor.canKillHidingPlayer" : "隠れているプレイヤーをキル可能"
+"options.role.impostor.canSwitchToCrewmateVision" : "クルーメイト視界への切替"
+"options.role.impostor.canSwitchToCrewmateVision.detail" : "オンにすると、全インポスターが自身の視界をクルーメイト視界に切り替えられるようになります。<br>クルーメイト視界では停電の影響を受けます。"
 
 # Game
 
@@ -20,6 +22,11 @@
 # UI
 
 "button.label.kill" : "キル"
+"button.label.switchVision" : "視界切替"
+"ui.action.impostor.switchVision" : "視界をクルーメイトの視界とインポスターの視界で切り替えます。"
+"ui.visionSwitch.header" : "視界"
+"ui.visionSwitch.impostor" : "インポスター視界"
+"ui.visionSwitch.crewmate" : "クルーメイト視界"
 
 # Stats
 

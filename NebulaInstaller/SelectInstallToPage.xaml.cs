@@ -1,65 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace NebulaInstaller
+namespace NebulaInstaller;
+
+public partial class SelectInstallToPage : Page
 {
-    /// <summary>
-    /// SelectInstallToPage.xaml の相互作用ロジック
-    /// </summary>
-    public partial class SelectInstallToPage : Page
+    string vanillaDirectoryPath;
+    GamePlatform platform;
+    string? recommendedPath;
+    public SelectInstallToPage(string vanillaDirectoryPath, GamePlatform platform)
     {
-        string vanillaDirectoryPath;
-        GamePlatform platform;
-        public SelectInstallToPage(string vanillaDirectoryPath, GamePlatform platform)
+        InitializeComponent();
+        this.vanillaDirectoryPath = vanillaDirectoryPath;
+        this.platform = platform;
+
+        recommendedPath = AUInstalling.GetModDirectoryPathFromVanilla(vanillaDirectoryPath);
+        if (recommendedPath != null)
         {
-            InitializeComponent();
-            this.vanillaDirectoryPath = vanillaDirectoryPath;
-            this.platform = platform;
+            RecommendedButton.Content = recommendedPath;
+        }
+        else
+        {
+            RecommendedLabel.Visibility = Visibility.Collapsed;
+            RecommendedButton.Visibility = Visibility.Collapsed;
         }
 
-        private void ClickInstall(object sender, RoutedEventArgs e)
-        {
-            string? installTo = AUInstalling.GetModDirectoryPathFromVanilla(vanillaDirectoryPath);
+        if (platform == GamePlatform.Steam && SteamHelper.GetMostRecentLocalConfigPath() != null) SteamLaunchPanel.Visibility = Visibility.Visible;
+    }
 
-            if(installTo != null)
-            {
-                MainWindow.Instance.OpenPage(new InstallingPage(vanillaDirectoryPath, installTo, platform));
-            }
-            else
-            {
-                MainWindow.Instance.OpenPage(new FailedPage());
-            }
+    private bool SetSteamLaunch => SteamLaunchPanel.Visibility == Visibility.Visible && SteamLaunchCheckBox.IsChecked == true;
+
+    private void StartInstall(string? installTo)
+    {
+        if (installTo == null)
+        {
+            MainWindow.Instance.OpenPage(new FailedPage());
+            return;
         }
 
-        private void ClickCustom(object sender, RoutedEventArgs e)
-        {
-            string? installTo = AUInstalling.GetCopyToDirectoryPath();
+        bool setSteamLaunch = SetSteamLaunch;
+        if (setSteamLaunch && SteamHelper.IsSteamRunning())
+            MainWindow.Instance.OpenPage(new SteamShutdownPage(
+                () => new InstallingPage(vanillaDirectoryPath, installTo, platform, true, true),
+                () => new SelectInstallToPage(vanillaDirectoryPath, platform)));
+        else
+            MainWindow.Instance.OpenPage(new InstallingPage(vanillaDirectoryPath, installTo, platform, setSteamLaunch, false));
+    }
 
-            if (installTo != null)
-            {
-                MainWindow.Instance.OpenPage(new InstallingPage(vanillaDirectoryPath, installTo, platform));
-            }
-            else
-            {
-                MainWindow.Instance.OpenPage(new FailedPage());
-            }
-        }
+    private void ClickInstall(object sender, RoutedEventArgs e) => StartInstall(recommendedPath);
 
-        private void ClickPrev(object sender, RoutedEventArgs e)
-        {
-            MainWindow.Instance.OpenPage(new SelectPlatformPage(vanillaDirectoryPath));
-        }
+    private void ClickCustom(object sender, RoutedEventArgs e)
+    {
+        var installTo = AUInstalling.GetCopyToDirectoryPath();
+        if (installTo != null) StartInstall(installTo);
+    }
+
+    private void ClickPrev(object sender, RoutedEventArgs e)
+    {
+        MainWindow.Instance.OpenPage(new SelectPlatformPage(vanillaDirectoryPath));
     }
 }

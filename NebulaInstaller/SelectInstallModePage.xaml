@@ -1,0 +1,19 @@
+﻿<Page x:Class="NebulaInstaller.SelectInstallModePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:NebulaInstaller"
+      mc:Ignorable="d" 
+      d:DesignHeight="320" d:DesignWidth="620"
+      Title="SelectInstallModePage">
+
+    <Grid>
+        <TextBlock HorizontalAlignment="Left" Margin="20,20,20,0" TextWrapping="Wrap" VerticalAlignment="Top" Text="インストールの方法を選択してください。"/>
+        <Button Content="クイックインストール" Margin="40,80,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Height="30" Width="140" Click="ClickQuick"/>
+        <Label HorizontalAlignment="Left" Margin="200,80,0,0" Height="30" VerticalAlignment="Top" VerticalContentAlignment="Center" Content="推奨される設定でインストールします。"/>
+        <Button Content="カスタムインストール" Margin="40,140,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Height="30" Width="140" Click="ClickCustom"/>
+        <Label HorizontalAlignment="Left" Margin="200,140,0,0" Height="30" VerticalAlignment="Top" VerticalContentAlignment="Center" Content="コピー元やインストール先などを自分で選んでインストールします。"/>
+        <Button Content="戻る" Margin="20,0,0,20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="80" Click="ClickPrev"/>
+    </Grid>
+</Page>

@@ -244,6 +244,8 @@ public static class SwitchSabotagePatch
     {
         __instance.IsDirty = true;
 
+        var requestedConsole = SelectiveBlackout.PopRequest(player.PlayerId);
+
         if (__instance.Timer > 0f) return false;
         if (MeetingHud.Instance.AsBoolFast()) return false;
         if (!AmongUsLLImpl.AmongUsClientInstance.AmHost) return false;
@@ -268,6 +270,7 @@ public static class SwitchSabotagePatch
 
         if (systemType == SystemTypes.Electrical)
         {
+            SelectiveBlackout.DetermineConsole(requestedConsole);
             byte b = (byte)(System.Random.Shared.Next((1 << 6) - 1) + 1);
             AmongUsLLImpl.ShipStatusInstance.RpcUpdateSystem(SystemTypes.Electrical, (byte)(b | 128));
             __instance.Timer = 30f;

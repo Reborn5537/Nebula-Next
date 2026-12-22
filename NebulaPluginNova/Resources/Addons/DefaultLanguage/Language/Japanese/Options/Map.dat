@@ -25,6 +25,8 @@
 "options.map.silentVents.detail" : "オンに設定することで視界外のベントの開閉が見えなくなります。"
 "options.map.silentDoors" : "視界外のドア開閉不可視"
 "options.map.silentDoors.detail" : "オンに設定することで視界外のドアの開閉が見えなくなります。"
+"options.map.selectiveBlackout" : "選択式停電サボタージュ"
+"options.map.selectiveBlackout.detail" : "オンに設定すると、停電サボタージュを起こす配電盤をサボタージュマップで選べるようになります。<br>停電は選ばれた配電盤でのみ直せます。<br>Airshipと、配電盤を追加したThe Fungleで有効です。"
 "options.map.canOpenMapWhileUsingUtility" : "移動ツール使用中のマップ開閉"
 "options.map.canOpenMapWhileUsingUtility.detail" : "オンにすると、はしごや昇降機の使用中やベント潜伏中でも<br>マップが開けるようになります。" 
 "options.map.numOfTeleporter" : "テレポーターのペア数"

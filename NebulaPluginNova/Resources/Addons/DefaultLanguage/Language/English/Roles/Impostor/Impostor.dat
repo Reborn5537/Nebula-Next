@@ -13,6 +13,8 @@
 
 "options.role.impostor.detail" : "Impostors with no special abilities."
 "options.role.impostor.canKillHidingPlayer" : "Can Kill Hiding Player"
+"options.role.impostor.canSwitchToCrewmateVision" : "Can Switch to Crewmate Vision"
+"options.role.impostor.canSwitchToCrewmateVision.detail" : "When turned on, every impostor can switch their vision to crewmate vision with an ability button. With crewmate vision, they are also affected by blackouts."
 
 # Game
 
@@ -20,6 +22,11 @@
 # UI
 
 "button.label.kill" : "kill"
+"button.label.switchVision" : "Switch Vision"
+"ui.action.impostor.switchVision" : "Switches your vision between crewmate vision and impostor vision."
+"ui.visionSwitch.header" : "Vision"
+"ui.visionSwitch.impostor" : "Impostor Vision"
+"ui.visionSwitch.crewmate" : "Crewmate Vision"
 
 # Stats
 

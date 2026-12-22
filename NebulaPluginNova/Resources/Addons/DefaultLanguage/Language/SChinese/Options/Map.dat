@@ -25,6 +25,8 @@
 "options.map.silentVents.detail" : "默认设置为开，开启后看不到通风口在阴影中打开和关闭。"
 "options.map.silentDoors" : "隐藏阴影中的门动画"
 "options.map.silentDoors.detail" : "开启后看不到门在阴影中打开和关闭。"
+"options.map.selectiveBlackout" : "选择式停电破坏"
+"options.map.selectiveBlackout.detail" : "开启后，可以在破坏地图上选择发生停电的配电盘。<br>停电只能在被选中的配电盘处修复。<br>在Airship以及添加了配电盘的The Fungle上生效。"
 "options.map.canOpenMapWhileUsingUtility" : "进行任务时可以打开地图"
 "options.map.canOpenMapWhileUsingUtility.detail" : "开启后，即使在使用梯子或移动平台时<br>仍然可以打开地图。" 
 "options.map.numOfTeleporter" : "传送宝石对数"

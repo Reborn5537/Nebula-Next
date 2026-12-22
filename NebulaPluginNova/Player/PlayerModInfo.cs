@@ -217,6 +217,7 @@ internal class PlayerModInfo : AbstractModuleContainer, IRuntimePropertyHolder, 
     public bool AmHost => MyControl.AmHost();
 
     public RuntimeRole Role => myRole;
+    public bool CanDoFakeTask => GeneralConfigurations.FakeTaskOption && !myRole.HaveNormalTask && !IsDead && (this as GamePlayer).AllAbilities.All(a => a.CanDoFakeTask);
     private RuntimeRole myRole = null!;
 
     public RuntimeGhostRole? GhostRole => myGhostRole;

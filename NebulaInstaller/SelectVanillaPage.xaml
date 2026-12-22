@@ -9,8 +9,13 @@
       Title="SelectVanillaPage">
     
     <Grid>
-        <TextBlock HorizontalAlignment="Left" Margin="20,20,0,0" TextWrapping="Wrap" VerticalAlignment="Top" ><Run Language="ja-jp" Text="インストールにはAmong Us本体が必要です。"/><LineBreak/><Run Language="ja-jp"/><LineBreak/><Run Language="ja-jp" Text="このあと表示されるダイアログにて、Modが導入されていないAmong Usの実行ファイルを選択してください。"/></TextBlock>
-        <Button Content="選択" Margin="0,0,20,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80" Click="ClickNext"/>
+        <TextBlock HorizontalAlignment="Left" Margin="20,20,20,0" TextWrapping="Wrap" VerticalAlignment="Top" ><Run Language="ja-jp" Text="インストールにはAmong Us本体が必要です。"/><LineBreak/><Run Language="ja-jp"/><LineBreak/><Run x:Name="GuideText" Language="ja-jp" Text="このあと表示されるダイアログにて、Modが導入されていないAmong Usの実行ファイルを選択してください。"/></TextBlock>
+        <StackPanel x:Name="DetectedPanel" Margin="40,80,20,0" VerticalAlignment="Top" Visibility="Collapsed">
+            <StackPanel x:Name="CandidatesPanel"/>
+            <Button Content="他のAmong Usを選択する" HorizontalAlignment="Left" Height="30" Padding="10,0" Margin="0,6,0,0" Click="ClickNext"/>
+        </StackPanel>
+        <TextBlock x:Name="ModdedNoteText" HorizontalAlignment="Left" Margin="20,0,20,55" TextWrapping="Wrap" VerticalAlignment="Bottom" Foreground="#C04000" Visibility="Collapsed"/>
+        <Button x:Name="SelectButton" Content="選択" Margin="0,0,20,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80" Click="ClickNext"/>
         <Button Content="戻る" Margin="0,0,110,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80"  Click="ClickPrev"/>
 
     </Grid>

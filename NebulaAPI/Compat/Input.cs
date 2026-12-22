@@ -98,4 +98,8 @@ public enum VirtualKeyInput
     /// スタンプ及びエモート操作。
     /// </summary>
     Stamp,
+    /// <summary>
+    /// 視界切替操作。
+    /// </summary>
+    VisionSwitch,
 }

@@ -89,6 +89,7 @@
 "input.spectatorRight" : "視点変更 (左)"
 "input.spectatorLeft" : "視点変更 (右)"
 "input.stamp" : "スタンプ"
+"input.visionSwitch" : "視界切替"
 "input.recording" : "キー入力待ち"
 
 # Keys

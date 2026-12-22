@@ -89,6 +89,7 @@
 "input.spectatorRight" : "Change Target (Left)"
 "input.spectatorLeft" : "Change Target (Right)"
 "input.stamp" : "Stamps"
+"input.visionSwitch" : "Vision Switch"
 "input.recording" : "Recording..."
 
 # Keys

@@ -1,38 +1,38 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace NebulaInstaller
+namespace NebulaInstaller;
+
+public partial class StartPage : Page
 {
-    /// <summary>
-    /// StartPage.xaml の相互作用ロジック
-    /// </summary>
-    public partial class StartPage : Page
+    public StartPage()
     {
-        public StartPage()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+        if (SteamHelper.AnyAccountLaunchesNoS()) RevertSteamButton.Visibility = Visibility.Visible;
+    }
 
-        private void ClickNext(object sender, RoutedEventArgs e)
-        {
-            MainWindow.Instance.OpenPage(new SelectVanillaPage());
-        }
+    private void ClickNext(object sender, RoutedEventArgs e)
+    {
+        MainWindow.Instance.OpenPage(SelectInstallModePage.Create());
+    }
 
-        private void ClickExit(object sender, RoutedEventArgs e)
-        {
-            Application.Current.Shutdown();
-        }
+    private void ClickExit(object sender, RoutedEventArgs e)
+    {
+        Application.Current.Shutdown();
+    }
+
+    private void ClickRevertSteam(object sender, RoutedEventArgs e)
+    {
+        if (SteamHelper.IsSteamRunning())
+            MainWindow.Instance.OpenPage(new SteamShutdownPage(() => RevertSteam(true), () => new StartPage()));
+        else
+            MainWindow.Instance.OpenPage(RevertSteam(false));
+    }
+
+    static private Page RevertSteam(bool steamWasShutDown)
+    {
+        var finish = new RevertSteamFinishPage(SteamHelper.RevertAll());
+        return steamWasShutDown ? new SteamRestartPage(() => finish) : finish;
     }
 }

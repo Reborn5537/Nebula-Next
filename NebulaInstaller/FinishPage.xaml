@@ -10,6 +10,7 @@
 
     <Grid>
         <TextBlock HorizontalAlignment="Left" Margin="20,20,0,0" TextWrapping="Wrap" VerticalAlignment="Top" ><Run Text="インストールが完了しました。"/><LineBreak/><Run Text="[起動]で Nebula on the Ship が導入された Among Us を起動します。"/><LineBreak/><Run/><LineBreak/><Run Language="ja-jp" Text="※ "/><Run Text="初回の起動には30秒から1分ほど時間がかかります。"/><Run Language="ja-jp" Text="ダイアログが閉じてから"/><Run Text="しばらくお待ちください。"/></TextBlock>
+        <TextBlock x:Name="NoteText" HorizontalAlignment="Left" Margin="20,140,20,0" TextWrapping="Wrap" VerticalAlignment="Top" Visibility="Collapsed"/>
         <Button Content="起動" Margin="0,0,20,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80" Click="ClickBoot"/>
         <Button Content="終了" Margin="0,0,110,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="80"  Click="ClickExit"/>
 

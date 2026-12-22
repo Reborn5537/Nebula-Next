@@ -874,6 +874,11 @@ public interface Player : ICommandExecutor, IArchivedPlayer, IPlayerlike
     PlayerTasks Tasks => GetModule<PlayerTasks>()!;
 
 
+    /// <summary>
+    /// フェイクタスクを実際に実行できるか否かを取得します。
+    /// </summary>
+    bool CanDoFakeTask { get; }
+
     bool CanInvokeSabotage => AllAbilities.Any(a => a.CanInvokeSabotage) || (IsImpostor && !AllAbilities.Any(a => a.BlockSabotage));
 
     /// <summary>

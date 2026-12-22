@@ -82,6 +82,7 @@ public class FakeSabotageStatus
                 //同様のタスクが無ければ追加
                 if(localPlayer.myTasks.Find((Il2CppSystem.Predicate<PlayerTask>)(task=> task.GetIl2CppType().IsEquivalentTo(AmongUsLLImpl.ShipStatusInstance.GetSabotageTask(message.task).GetIl2CppType()))) == null)
                 {
+                    if (message.task == SystemTypes.Electrical) SelectiveBlackout.SetFakeConsole();
                     localPlayer.AddSystemTask(message.task);
 
                     if(message.task == SystemTypes.Reactor || message.task == SystemTypes.Laboratory)

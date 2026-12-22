@@ -43,6 +43,7 @@
 
   <ItemGroup>
 	  <EmbeddedResource Include="Resources\Nebula.zip" />
+	  <EmbeddedResource Include="Resources\SteamLogo.png" />
   </ItemGroup>
 
 

@@ -2,6 +2,7 @@
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
+using Il2CppInterop.Runtime.Injection;
 using Il2CppInterop.Generator.Extensions;
 using Steamworks;
 using System.Collections.Generic;
@@ -148,10 +149,28 @@ public class NebulaLoader : BasePlugin
         UrlConverter = Config.Bind("Options", "UrlConverter", "<url>", "You can convert the URL used by NoS to access the Internet into a specified format.");
         AllowHttpCommunication = Config.Bind("Options", "AllowHttpCommunication", true, "In environments with limited internet access, setting this option to false may allow the game to run.");
 
+        try
+        {
+            LoadInner();
+        }
+        catch (Exception ex)
+        {
+            Log.LogError(ex);
+            TryLoadNebula(DllFilePath);
+        }
+    }
+
+    static private string DllDirectoryPath => BepInEx.Paths.BepInExRootPath + Path.DirectorySeparatorChar + "nebula";
+    static private string DllFilePath => DllDirectoryPath + Path.DirectorySeparatorChar + "Nebula.dll";
+    //ピリオドの代わりにU+2024(ONE DOT LEADER)を使い、拡張子として扱われないようにする。
+    static private string PlaceholderFilePath => DllDirectoryPath + Path.DirectorySeparatorChar + "ここにNebula\u2024dllを配置してください。";
+
+    private void LoadInner()
+    {
         bool autoUpdate = AutoUpdate.Value;
         bool autoUpdateIfVersionMismatch = AutoUpdateIfVersionMismatch.Value;
-        string dllDirectoryPath = BepInEx.Paths.BepInExRootPath + Path.DirectorySeparatorChar + "nebula";
-        string dllFilePath = dllDirectoryPath + Path.DirectorySeparatorChar + "Nebula.dll";
+        string dllDirectoryPath = DllDirectoryPath;
+        string dllFilePath = DllFilePath;
 
         if (!SkipCheckingConsistency.Value)
         {
@@ -239,7 +258,19 @@ public class NebulaLoader : BasePlugin
     static void TryLoadNebula(string dllFilePath)
     {
         string dllFullFilePath = System.IO.Path.GetFullPath(dllFilePath);
-        if (System.IO.File.Exists(dllFullFilePath))
+        if (!System.IO.File.Exists(dllFullFilePath))
+        {
+            ShowAcquisitionFailure();
+            return;
+        }
+
+        try
+        {
+            if (System.IO.File.Exists(PlaceholderFilePath)) System.IO.File.Delete(PlaceholderFilePath);
+        }
+        catch { }
+
+        try
         {
             Assembly NebulaAssembly = Assembly.LoadFile(dllFullFilePath);
 
@@ -247,7 +278,38 @@ public class NebulaLoader : BasePlugin
             nebulaPluginType?.GetMethod("Load", BindingFlags.Static | BindingFlags.Public)?.Invoke(null, null);
             nebulaPluginType?.GetField("LoaderPlugin", BindingFlags.Static | BindingFlags.Public)?.SetValue(null, MyPlugin);
         }
+        catch (Exception ex)
+        {
+            MyPlugin.Log.LogError(ex);
+        }
     }
+
+    static private void ShowAcquisitionFailure()
+    {
+        MyPlugin.Log.LogError("Nebula.dll is not found.");
+        try
+        {
+            Directory.CreateDirectory(DllDirectoryPath);
+            if (!System.IO.File.Exists(PlaceholderFilePath)) System.IO.File.Create(PlaceholderFilePath).Dispose();
+        }
+        catch (Exception ex)
+        {
+            MyPlugin.Log.LogError(ex);
+        }
+
+        LoaderErrorOverlay.Message = "Nebula.dllの取得に失敗しました。\nNebulaのGitHubリポジトリから最新のNebula.dllを入手し、BepInEx\\nebulaディレクトリ内に配置してください。";
+        try
+        {
+            if (!ClassInjector.IsTypeRegisteredInIl2Cpp<LoaderErrorOverlay>()) ClassInjector.RegisterTypeInIl2Cpp<LoaderErrorOverlay>();
+            MyPlugin.AddComponent<LoaderErrorOverlay>();
+        }
+        catch (Exception ex)
+        {
+            MyPlugin.Log.LogError(ex);
+        }
+    }
+
+    static internal void LogError(object message) => MyPlugin.Log.LogError(message);
 
     /*
     void RegisterErrorPopup()

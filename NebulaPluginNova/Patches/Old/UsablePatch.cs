@@ -280,7 +280,7 @@ public static class ConsoleCanUsePatch
 
         if (__instance.AllowImpostor) return true;
 
-        if (!info.Role.HaveNormalTask)
+        if (!info.Role.HaveNormalTask && !info.CanDoFakeTask)
         {
             __result = float.MaxValue;
             return false;
@@ -299,7 +299,7 @@ public static class ImpostorRoleCanUsePatch
         var localPlayer = GamePlayer.LocalPlayer;
         if (localPlayer == null) return true;
 
-        if (localPlayer.Role.HaveNormalTask)
+        if (localPlayer.Role.HaveNormalTask || localPlayer.CanDoFakeTask)
         {
             __result = true;
             return false;
